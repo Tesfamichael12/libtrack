@@ -1,0 +1,238 @@
+# LibTrack Architecture
+
+**Project:** LibTrack — Campus Library Book Borrowing System  
+**Team:** Group 8 (7 members)  
+**Courses:** Software Component Design (SWEG5107) + Software Configuration Management (SCM)
+
+This document is the architecture baseline for both courses. It follows the SCD assignment Sections 3–6 and the concepts in SCD Chapter 5 (web services, REST/OpenAPI, microservices, API gateway, synchronous vs asynchronous communication, and Docker packaging).
+
+---
+
+## 1. Architectural goals
+
+1. Satisfy the SCM mini-project scope:
+   - login/authentication page and role-based access
+   - dashboard/module list page
+   - core functional action: borrow, return, renew, reserve
+   - PostgreSQL database with synthetic seed data
+2. Satisfy SCD component requirements:
+   - at least 5 components (LibTrack uses 7)
+   - clear responsibility, provided interfaces, and required interfaces per component
+   - OpenAPI for REST endpoints and AsyncAPI for event contracts
+   - reused existing components/libraries/services with justified selection
+   - explicit composition style and integration pattern
+   - one Docker image per deployable component plus `docker-compose.yml`
+   - unit tests per component and integration/contract tests between components
+3. Keep one owner per component so 7 members have clear branch and documentation ownership.
+
+---
+
+## 2. System context
+
+```text
+┌─────────────────────────────────────────────────────────────────────┐
+│                        Next.js Web App (port 3000)                   │
+│  Login/RBAC · Dashboard · Catalog · Patrons · Circulation · Fines   │
+│  Notifications · Reports                                             │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │ REST/JSON via Next.js rewrites (BFF/API gateway)
+        ┌───────────────────────┼─────────────────────────────────────┐
+        ▼                       ▼                                     ▼
+┌───────────────┐      ┌──────────────────┐                  ┌──────────────────┐
+│ auth-service  │      │ patron-service   │                  │ catalog-service  │
+│ 3001          │◄─────│ 3002             │                  │ 3003             │
+└───────┬───────┘      └────────┬─────────┘                  └────────┬─────────┘
+        │                       │                                     │
+        │              ┌────────▼─────────┐                  ┌────────▼─────────┐
+        │              │ circulation-svc  │                  │ fine-service     │
+        │              │ 3004             │◄────────────────►│ 3005             │
+        │              └────────┬─────────┘                  └────────┬─────────┘
+        │                       │                                     │
+        │                       │       events (Redis Streams)        │
+        │                       └───────────────┬─────────────────────┘
+        │                                       ▼
+        │                     ┌────────────────────────────────────┐
+        │                     │ notification-service (3006)        │
+        │                     │ report-service (3007)              │
+        │                     └────────────────────────────────────┘
+        ▼
+┌──────────────────────────────┐       ┌─────────────────────────────┐
+│ PostgreSQL 16 + Prisma       │       │ Redis 7 Streams             │
+│ one DB, service-owned tables │       │ async events + consumers    │
+└──────────────────────────────┘       └─────────────────────────────┘
+        │
+        ▼
+┌──────────────────────────────┐
+│ Mailpit (mock SMTP inbox)    │
+└──────────────────────────────┘
+```
+
+### Interface notation (provided / required)
+
+| Component | Provided interface (lollipop) | Required interface (socket) |
+|---|---|---|
+| **C1 auth-service** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/verify`, `GET /api/users`, `PATCH /api/users/:id/role` | PostgreSQL (`users`, `audit_logs`); Redis event publisher |
+| **C2 patron-service** | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/:id/eligibility` | C1 auth/JWT verification, PostgreSQL (`patrons`) |
+| **C3 catalog-service** | `GET/POST /api/books`, `GET/PATCH /api/books/:id`, `GET/POST /api/book-copies`, `GET /api/catalog/search`, `GET /api/book-copies/:id/label` | C1 auth/RBAC, PostgreSQL (`books`, `book_copies`) |
+| **C4 circulation-service** | `POST /api/loans`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, `POST /api/reservations`, `GET /api/loans` | C1 auth, C2 patron eligibility, C3 copy availability, PostgreSQL (`loans`, `reservations`), Redis events |
+| **C5 fine-service** | `GET /api/fines`, `POST /api/fines/assess`, `POST /api/payments/initiate`, `POST /api/payments/:reference/confirm` | C1 auth, C4 loan data, PostgreSQL (`fines`, `payments`), sandbox/mock payment provider, Redis events |
+| **C6 notification-service** | Redis Streams consumer group + `GET /api/notifications`, `PATCH /api/notifications/:id/read` | Redis Streams, PostgreSQL (`notifications`), Mailpit SMTP (mock email) |
+| **C7 report-service** | `GET /api/reports/overview`, `GET /api/reports/loans`, `GET /api/reports/fines`, `GET /api/reports/export` | C1 auth/RBAC, C2–C5 data via APIs/read queries, PostgreSQL read access |
+
+> The Next.js web app acts as the composition UI and BFF/API gateway using `next.config.mjs` rewrites. An infrastructure API gateway (e.g. Nginx) may be added later without changing the 7 business components.
+
+---
+
+## 3. Component responsibilities and ownership
+
+| # | Component | Port | Member | Main bounded context | Tables owned (Prisma) |
+|---|---|---:|---|---|---|
+| C1 | `auth-service` | 3001 | M1 | Authentication, JWT, RBAC, audit log | `User`, `AuditLog` |
+| C2 | `patron-service` | 3002 | M2 | Patron membership and eligibility | `Patron` |
+| C3 | `catalog-service` | 3003 | M3 | Books, copies, inventory, labels/barcodes | `Book`, `BookCopy` |
+| C4 | `circulation-service` | 3004 | M4 | Borrow, return, renew, reserve/hold, overdue | `Loan`, `Reservation` |
+| C5 | `fine-service` | 3005 | M5 | Fine calculation and sandbox payment adapter | `Fine`, `Payment` |
+| C6 | `notification-service` | 3006 | M6 | Event-driven reminders and in-app/email notifications | `Notification` |
+| C7 | `report-service` | 3007 | M7 | Filtered reports and CSV/PDF/XLSX export | read-only / report views |
+
+Each component owns its code, unit tests, OpenAPI/AsyncAPI contract fragments, and Dockerfile. Shared types live in `src/packages/contracts`, and database access uses the shared Prisma package `src/database`.
+
+---
+
+## 4. Roles and permissions
+
+| Role | Typical actions |
+|---|---|
+| `PATRON` | Login, view own profile, search catalog, place reservations, view own loans/fines/notifications |
+| `LIBRARIAN` | Manage catalog/copies, issue/return/renew/reserve loans, view patron eligibility, view reports |
+| `ADMIN` | Manage users and roles, configure policies, view audit log and all reports |
+
+Authentication is JWT-based (`Authorization: Bearer <token>`). Every service validates the token using the shared `JWT_SECRET` and checks roles for protected operations.
+
+---
+
+## 5. Synchronous and asynchronous communication
+
+### Synchronous REST (OpenAPI)
+
+- All request/response APIs are JSON over HTTP, described in `docs/contracts/openapi-*.yaml`.
+- Service-to-service synchronous calls use internal Docker hostnames and explicit timeout/retry handling.
+- The web app calls `/api/*`; Next.js rewrites route each prefix to the owning service.
+
+| Public path prefix | Target service |
+|---|---|
+| `/api/auth/*`, `/api/users/*` | `auth-service:3001` |
+| `/api/patrons/*` | `patron-service:3002` |
+| `/api/books/*`, `/api/book-copies/*`, `/api/catalog/*` | `catalog-service:3003` |
+| `/api/loans/*`, `/api/reservations/*` | `circulation-service:3004` |
+| `/api/fines/*`, `/api/payments/*` | `fine-service:3005` |
+| `/api/notifications/*` | `notification-service:3006` |
+| `/api/reports/*` | `report-service:3007` |
+
+### Asynchronous events (Redis Streams + AsyncAPI)
+
+Event contract lives in `docs/contracts/asyncapi-events.yaml`. Planned stream/topic names and consumers:
+
+| Event | Producer | Consumers | Purpose |
+|---|---|---|---|
+| `patron.registered` | patron-service | notification-service, report-service | welcome notification, audit |
+| `loan.created` | circulation-service | notification-service, report-service | due-date notice, loan stats |
+| `loan.due_soon` | circulation-service scheduler | notification-service | due-soon reminder (CR-003) |
+| `loan.overdue` | circulation-service scheduler | notification-service, fine-service | overdue notice + fine assessment |
+| `loan.returned` | circulation-service | notification-service, report-service | return confirmation |
+| `fine.assessed` | fine-service | notification-service | fine notice |
+| `fine.paid` | fine-service | notification-service, report-service | receipt notification, revenue stats |
+| `reservation.ready` | circulation-service | notification-service | hold pickup notice |
+
+Consumer groups: `notification-service` and `report-service`. Event handlers must be idempotent (event id deduplication).
+
+---
+
+## 6. Composition and integration style (SCD Section 5)
+
+- **Composition style:** **Hybrid — hierarchical for synchronous user requests + event-driven for side effects.**
+  - The Next.js UI composes the business components hierarchically through the BFF/API gateway for queries and commands that need an immediate response.
+  - State changes in circulation and fines publish events; notification, fine assessment, and reporting react asynchronously.
+- **Integration pattern:** **Mediated and loose coupling.**
+  - REST calls are mediated through the Next.js BFF/API gateway and governed by OpenAPI contracts.
+  - Asynchronous events flow through Redis Streams with AsyncAPI contract and consumer groups; `circulation-service` and `fine-service` do not compile-time depend on `notification-service`.
+- **Why not a monolith?** The SCD Chapter 5 notes that microservices fit multi-owner systems with independent deployment; LibTrack has 7 owners, independent Docker images, and clear bounded contexts. The trade-off is operational complexity, mitigated by Docker Compose, OpenAPI/AsyncAPI contracts, health endpoints, and CI.
+- **Why not naive microservices?** The plan avoids chatty synchronous chains by using events for notifications, reminders, fine assessment, and reporting.
+
+---
+
+## 7. Reuse evaluation (SCD Chapter 5 / selection criteria)
+
+LibTrack reuses existing components, libraries, and services instead of rebuilding them. Evaluation uses the selection criteria from the course materials: functionality, compatibility, reliability, performance, scalability, ease of integration, maintainability, community support, security, and license/cost.
+
+| Reused item | Type | Purpose in LibTrack | Selection rationale |
+|---|---|---|---|
+| NestJS | Framework/library | Service structure, DI, validation, testing | Mature Node framework; TypeScript-native; modular architecture; Jest support; permissive MIT license |
+| Next.js + React | Framework/library | Web UI, App Router, SSR/CSR, rewrites | Strong TypeScript support, component model, routing, Docker deployability, large community |
+| Prisma | ORM | PostgreSQL schema, migrations, typed client, synthetic seed | Type-safe data access, migration workflow, good NestJS integration |
+| PostgreSQL 16 | Database service | Persistent data | Reliable relational DB; transactions; constraints; assignment-suggested |
+| Redis 7 Streams | Message service | Async event transport | Lightweight, Docker-friendly, consumer groups for event-driven notifications/reports |
+| Mailpit | Reused service | Mock email inbox for sandbox demo | Zero real email risk; SMTP listener + UI; ideal for testing/demo |
+| `qrcode` (npm) | Library | Book copy QR/barcode labels (CR-001) | Simple tested QR generation; small dependency |
+| `exceljs` + `pdfkit` | Libraries | CSV/PDF/XLSX report exports (CR-002) | Pure Node, no external service; supports styled reports |
+| `bcryptjs` / `@nestjs/jwt` | Libraries | Password hashing and JWT issuance | Standard auth building blocks; avoids custom crypto |
+| Docker / Docker Compose | Tooling | Independent packaging and orchestration | Meets SCD independent deployment requirement and supports reproducible demo |
+
+Detailed Chapter 5 reuse narrative and alternatives considered are maintained in `docs/scd/Chapter5_Reuse_Evaluation.md` (to be completed with implementation evidence).
+
+---
+
+## 8. Technology stack decisions
+
+| Layer | Choice |
+|---|---|
+| Monorepo | pnpm workspaces + Turborepo |
+| Web | Next.js (App Router), React, TypeScript, Tailwind CSS |
+| Services | NestJS + TypeScript (7 services) |
+| Database | PostgreSQL 16 + Prisma |
+| Events | Redis Streams (`ioredis`) |
+| Testing | Jest (NestJS services), Vitest + Testing Library (web), integration tests |
+| CI/CD | GitHub Actions |
+| Packaging | Dockerfile per service + root `docker-compose.yml` |
+| Mock email | Mailpit |
+| Mock payment | Deterministic sandbox provider inside `fine-service` behind a provider interface |
+
+### Planned HTTP ports
+
+`web:3000`, `auth:3001`, `patron:3002`, `catalog:3003`, `circulation:3004`, `fine:3005`, `notification:3006`, `report:3007`, `postgres:5432`, `redis:6379`, `mailpit:1025/8025`.
+
+---
+
+## 9. Data model outline (Prisma)
+
+All services share one PostgreSQL database in this academic deployment, but each service has clear table ownership and repository boundaries:
+
+- `auth-service`: `User`, `AuditLog`
+- `patron-service`: `Patron`
+- `catalog-service`: `Book`, `BookCopy`
+- `circulation-service`: `Loan`, `Reservation`
+- `fine-service`: `Fine`, `Payment`
+- `notification-service`: `Notification`
+- `report-service`: read-only queries / report views across owned tables or service APIs
+
+Synthetic seed data covers users of all roles, patrons, books/copies, active/overdue loans, fines/payments, and notifications.
+
+---
+
+## 10. Deployment, CI, and SCM alignment
+
+- Each service and web app has its own `Dockerfile`; root `docker-compose.yml` starts the whole system with PostgreSQL, Redis, and Mailpit.
+- GitHub Actions runs install, Prisma generate, typecheck, tests, and build on pushes/PRs.
+- Branch promotion: `feat/<member>-<component>/<subtask>` → `feat/<member>-<component>` → `pre-staging` → `staging` → `main`.
+- Tags from `main`: `BL1` (after initial docs/scaffold), `v1.0.0` (working core), `v1.1.0` (after CRs), `BL2` (baseline 2).
+- SCM artifacts live under `docs/scm` and `releases`.
+
+---
+
+## 11. Change Request impact map
+
+| CR | Summary | Primary components | Other artifacts |
+|---|---|---|---|
+| CR-001 | QR/barcode labels for book copies + scan lookup | `catalog-service` | `docs/contracts/openapi-catalog.yaml`, web catalog page, tests |
+| CR-002 | Advanced report filters + PDF/XLSX export | `report-service` | `docs/contracts/openapi-report.yaml`, web reports page, tests |
+| CR-003 | Configurable renewal grace period + automated due-soon/overdue reminders | `circulation-service`, `fine-service`, `notification-service` | AsyncAPI events, scheduler, tests |

@@ -1,0 +1,254 @@
+// LibTrack — Campus Library Book Borrowing System
+// Prisma schema for the shared PostgreSQL database.
+// Ownership is grouped by service boundary; each service owns only its tables.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PATRON
+  LIBRARIAN
+  ADMIN
+}
+
+enum PatronStatus {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum CopyStatus {
+  AVAILABLE
+  CHECKED_OUT
+  RESERVED
+  LOST
+  DAMAGED
+}
+
+enum LoanStatus {
+  CHECKED_OUT
+  RENEWED
+  RETURNED
+  OVERDUE
+}
+
+enum ReservationStatus {
+  PENDING
+  READY
+  FULFILLED
+  CANCELLED
+  EXPIRED
+}
+
+enum FineStatus {
+  PENDING
+  PAID
+  WAIVED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  READ
+  FAILED
+}
+
+// C1: auth-service owns User + AuditLog
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  role         UserRole  @default(PATRON)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  patron       Patron?
+  auditLogs    AuditLog[] @relation("ActorAuditLogs")
+  notifications Notification[]
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  actor      User?    @relation("ActorAuditLogs", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+// C2: patron-service owns Patron
+model Patron {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @unique @map("user_id") @db.Uuid
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  membershipNumber String            @unique @map("membership_number")
+  fullName         String            @map("full_name")
+  email            String
+  phone            String?
+  status           PatronStatus      @default(ACTIVE)
+  joinedAt         DateTime          @default(now()) @map("joined_at")
+  expiresAt        DateTime?         @map("expires_at")
+  loans            Loan[]
+  reservations     Reservation[]
+  fines            Fine[]
+  notifications    Notification[]
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  @@map("patrons")
+}
+
+// C3: catalog-service owns Book + BookCopy
+model Book {
+  id           String         @id @default(uuid()) @db.Uuid
+  isbn         String         @unique
+  title        String
+  author       String
+  publisher    String?
+  category     String
+  description  String?
+  copies       BookCopy[]
+  reservations Reservation[]
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  @@index([title])
+  @@index([author])
+  @@map("books")
+}
+
+model BookCopy {
+  id        String     @id @default(uuid()) @db.Uuid
+  bookId    String     @map("book_id") @db.Uuid
+  book      Book       @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  barcode   String     @unique
+  shelfCode String?    @map("shelf_code")
+  status    CopyStatus @default(AVAILABLE)
+  condition String?
+  loans     Loan[]
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@index([bookId])
+  @@map("book_copies")
+}
+
+// C4: circulation-service owns Loan + Reservation
+model Loan {
+  id           String     @id @default(uuid()) @db.Uuid
+  copyId       String     @map("copy_id") @db.Uuid
+  copy         BookCopy   @relation(fields: [copyId], references: [id])
+  patronId     String     @map("patron_id") @db.Uuid
+  patron       Patron     @relation(fields: [patronId], references: [id])
+  borrowedAt   DateTime   @default(now()) @map("borrowed_at")
+  dueAt        DateTime   @map("due_at")
+  returnedAt   DateTime?  @map("returned_at")
+  renewalCount Int        @default(0) @map("renewal_count")
+  status       LoanStatus @default(CHECKED_OUT)
+  fines        Fine[]
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@index([patronId, status])
+  @@index([copyId, status])
+  @@map("loans")
+}
+
+model Reservation {
+  id            String            @id @default(uuid()) @db.Uuid
+  bookId        String            @map("book_id") @db.Uuid
+  book          Book              @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  patronId      String            @map("patron_id") @db.Uuid
+  patron        Patron            @relation(fields: [patronId], references: [id])
+  status        ReservationStatus @default(PENDING)
+  reservedAt    DateTime          @default(now()) @map("reserved_at")
+  expiresAt     DateTime?         @map("expires_at")
+  queuePosition Int?              @map("queue_position")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  @@index([bookId, status])
+  @@map("reservations")
+}
+
+// C5: fine-service owns Fine + Payment
+model Fine {
+  id         String     @id @default(uuid()) @db.Uuid
+  loanId     String     @map("loan_id") @db.Uuid
+  loan       Loan       @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  patronId   String     @map("patron_id") @db.Uuid
+  patron     Patron     @relation(fields: [patronId], references: [id])
+  amount     Decimal    @db.Decimal(10, 2)
+  reason     String
+  status     FineStatus @default(PENDING)
+  assessedAt DateTime   @default(now()) @map("assessed_at")
+  paidAt     DateTime?  @map("paid_at")
+  payments   Payment[]
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+
+  @@index([patronId, status])
+  @@map("fines")
+}
+
+model Payment {
+  id        String        @id @default(uuid()) @db.Uuid
+  fineId    String        @map("fine_id") @db.Uuid
+  fine      Fine          @relation(fields: [fineId], references: [id], onDelete: Cascade)
+  amount    Decimal       @db.Decimal(10, 2)
+  provider  String        @default("mock")
+  reference String        @unique
+  status    PaymentStatus @default(PENDING)
+  paidAt    DateTime?     @map("paid_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@map("payments")
+}
+
+// C6: notification-service owns Notification
+model Notification {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String?             @map("user_id") @db.Uuid
+  user      User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  patronId  String?             @map("patron_id") @db.Uuid
+  patron    Patron?             @relation(fields: [patronId], references: [id], onDelete: SetNull)
+  type      String
+  channel   NotificationChannel @default(IN_APP)
+  subject   String
+  body      String
+  status    NotificationStatus  @default(PENDING)
+  sentAt    DateTime?           @map("sent_at")
+  readAt    DateTime?           @map("read_at")
+  createdAt DateTime            @default(now()) @map("created_at")
+
+  @@index([userId, status])
+  @@map("notifications")
+}

@@ -1,0 +1,206 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: libtrack-postgres
+    environment:
+      POSTGRES_USER: libtrack
+      POSTGRES_PASSWORD: libtrack_dev_password
+      POSTGRES_DB: libtrack
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U libtrack -d libtrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: libtrack-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: libtrack-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_MAX_MESSAGES: 500
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: src/services/auth-service/Dockerfile
+    container_name: libtrack-auth-service
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: libtrack_dev_jwt_secret_change_me
+      JWT_EXPIRES_IN: 24h
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  patron-service:
+    build:
+      context: .
+      dockerfile: src/services/patron-service/Dockerfile
+    container_name: libtrack-patron-service
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+      REDIS_URL: redis://redis:6379
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: src/services/catalog-service/Dockerfile
+    container_name: libtrack-catalog-service
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+      REDIS_URL: redis://redis:6379
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "3003:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  circulation-service:
+    build:
+      context: .
+      dockerfile: src/services/circulation-service/Dockerfile
+    container_name: libtrack-circulation-service
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+      REDIS_URL: redis://redis:6379
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "3004:3004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  fine-service:
+    build:
+      context: .
+      dockerfile: src/services/fine-service/Dockerfile
+    container_name: libtrack-fine-service
+    environment:
+      PORT: 3005
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+      REDIS_URL: redis://redis:6379
+      PAYMENT_PROVIDER: mock
+      PAYMENT_SANDBOX: "true"
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "3005:3005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: src/services/notification-service/Dockerfile
+    container_name: libtrack-notification-service
+    environment:
+      PORT: 3006
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+      REDIS_URL: redis://redis:6379
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "3006:3006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  report-service:
+    build:
+      context: .
+      dockerfile: src/services/report-service/Dockerfile
+    container_name: libtrack-report-service
+    environment:
+      PORT: 3007
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+      REDIS_URL: redis://redis:6379
+      MAILPIT_SMTP_HOST: mailpit
+      MAILPIT_SMTP_PORT: 1025
+    ports:
+      - "3007:3007"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: src/apps/web/Dockerfile
+    container_name: libtrack-web
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_BASE: /api
+      AUTH_SERVICE_URL: http://auth-service:3001
+      PATRON_SERVICE_URL: http://patron-service:3002
+      CATALOG_SERVICE_URL: http://catalog-service:3003
+      CIRCULATION_SERVICE_URL: http://circulation-service:3004
+      FINE_SERVICE_URL: http://fine-service:3005
+      NOTIFICATION_SERVICE_URL: http://notification-service:3006
+      REPORT_SERVICE_URL: http://report-service:3007
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - patron-service
+      - catalog-service
+      - circulation-service
+      - fine-service
+      - notification-service
+      - report-service
+
+volumes:
+  postgres_data:
+  redis_data:

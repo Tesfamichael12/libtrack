@@ -1,0 +1,51 @@
+export const USER_ROLES = ['PATRON', 'LIBRARIAN', 'ADMIN'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const SERVICE_PORTS = {
+  web: 3000,
+  auth: 3001,
+  patron: 3002,
+  catalog: 3003,
+  circulation: 3004,
+  fine: 3005,
+  notification: 3006,
+  report: 3007,
+} as const;
+
+export const SERVICE_NAMES = [
+  'auth-service',
+  'patron-service',
+  'catalog-service',
+  'circulation-service',
+  'fine-service',
+  'notification-service',
+  'report-service',
+] as const;
+
+export type ServiceName = (typeof SERVICE_NAMES)[number];
+
+export const EVENT_NAMES = {
+  PATRON_REGISTERED: 'patron.registered',
+  LOAN_CREATED: 'loan.created',
+  LOAN_DUE_SOON: 'loan.due_soon',
+  LOAN_OVERDUE: 'loan.overdue',
+  LOAN_RETURNED: 'loan.returned',
+  FINE_ASSESSED: 'fine.assessed',
+  FINE_PAID: 'fine.paid',
+  RESERVATION_READY: 'reservation.ready',
+} as const;
+
+export type EventName = (typeof EVENT_NAMES)[keyof typeof EVENT_NAMES];
+
+export interface ServiceHealth {
+  status: 'ok';
+  service: ServiceName;
+  timestamp: string;
+}
+
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+}
