@@ -4,8 +4,8 @@ info:
   version: 1.0.0
   description: |
     Authentication, role-based access control (RBAC), user administration, and audit logging
-    for LibTrack. Credentials and sessions are handled by Better Auth mounted at `/api/auth/*`
-    (including `/api/auth/sign-up/email`, `/api/auth/sign-in/email`, `/api/auth/session`),
+    for LibTrack. Credentials and sessions are handled by Better Auth mounted at `/api/better-auth/*`
+    (including `/api/better-auth/sign-up/email`, `/api/better-auth/sign-in/email`, `/api/better-auth/session`),
     while the endpoints below provide the LibTrack API contract and stateless JWT access tokens.
 servers:
   - url: http://localhost:3001
