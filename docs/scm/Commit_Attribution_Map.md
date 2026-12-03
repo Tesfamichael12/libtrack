@@ -1,35 +1,78 @@
 # Commit Attribution Map — LibTrack (Group 8)
 
-This file records each member's component ownership, branch chain order, placeholder Git identity, and commit range.
+This file records each member's component ownership, branch chain order, commit identity, and commit range.
 
 - **Starting scaffold commit (main):** `717f0d5` — `chore: scaffold LibTrack monorepo architecture`
-- **Identity policy:** each member commits with their placeholder first-name username and `<firstname>@gmail.com`; identities can be replaced when real GitHub usernames/emails are provided.
+- **Branch model:** see [`Branch_Strategy.md`](Branch_Strategy.md)
+- **Identity policy:** each member commits with their own author/committer identity; real usernames/emails replace placeholders when supplied.
 - **Subtask branch naming:** `feat/<member>-<component>-<NN>-<slug>` (hyphen-separated; Git cannot store both `feat/x` and `feat/x/y` refs).
-- **Chain rule:** each next component branch is created from the completed previous component branch tip; no cross-merges between component branches.
+- **Chain rule:** each next component branch is created from the completed previous component branch tip; no merges between component branches.
+- **Component order note:** Thressa and Wendemagegn were swapped: Thressa owns `notification-service` (C6); Wendemagegn owns `report-service` (C7) and is last.
 
-| Order | Member | Placeholder identity | Component | Component branch | Base/start commit | Work range | End commit | Status |
-|---:|---|---|---|---|---|---|---|---|
-| 1 | Tesfamichael | Tesfamichael <tesfamichael@gmail.com> | `auth-service` (C1) | `feat/tesfamichael-auth-service` | `717f0d5` | `e3e5413..57cf9b8` (+ attribution record commit) | `57cf9b8` | Complete |
-| 2 | Seid | Seid <seid@gmail.com> | `patron-service` (C2) | `feat/seid-patron-service` | TBD | TBD | TBD | Pending |
-| 3 | Yabets | Yabets <yabets@gmail.com> | `catalog-service` (C3) | `feat/yabets-catalog-service` | TBD | TBD | TBD | Pending |
-| 4 | Selamawit | Selamawit <selamawit@gmail.com> | `circulation-service` (C4) | `feat/selamawit-circulation-service` | TBD | TBD | TBD | Pending |
-| 5 | Yonas | Yonas <yonas@gmail.com> | `fine-service` (C5) | `feat/yonas-fine-service` | TBD | TBD | TBD | Pending |
-| 6 | Wendemagegn | Wendemagegn <wendemagegn@gmail.com> | `notification-service` (C6) | `feat/wendemagegn-notification-service` | TBD | TBD | TBD | Pending |
-| 7 | Thressa | Thressa <thressa@gmail.com> | `report-service` (C7) | `feat/thressa-report-service` | TBD | TBD | TBD | Pending |
+| Order | Member | GitHub username | Email | Commit identity | Component | Component branch | Base/start commit | Work range | End commit | Status |
+|---:|---|---|---|---|---|---|---|---|---|---|
+| 1 | Tesfamichael | `Tesfamichael12` | `tesfamichael@gmail.com` *(placeholder)* | `Tesfamichael <tesfamichael@gmail.com>` | `auth-service` (C1) | `feat/tesfamichael-auth-service` | `717f0d5` | `e3e5413..57cf9b8` (+ record `73e5e72`) | `57cf9b8` | Complete |
+| 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `73e5e72` | TBD | TBD | In progress |
+| 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | TBD | TBD | TBD | Pending |
+| 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | TBD | TBD | TBD | Pending |
+| 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | TBD | TBD | TBD | Pending |
+| 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | TBD | TBD | TBD | Pending |
+| 7 | Wendemagegn | *pending* | *pending* | *pending* | `report-service` (C7) | `feat/wendemagegn-report-service` | TBD | TBD | TBD | Pending details |
 
 ## Subtask branches by component
 
-### 1. Tesfamichael — auth-service
+### 1. Tesfamichael — `auth-service` (C1) — complete
 
-- Component branch: `feat/tesfamichael-auth-service`
-- `feat/tesfamichael-auth-service-01-better-auth-schema-contract`
-- `feat/tesfamichael-auth-service-02-auth-core-rbac-audit`
-- `feat/tesfamichael-auth-service-03-tests-docs`
+- Component branch: `feat/tesfamichael-auth-service` (`73e5e72` final tip)
+- `feat/tesfamichael-auth-service-01-better-auth-schema-contract` — `e3e5413`
+- `feat/tesfamichael-auth-service-02-auth-core-rbac-audit` — `3ed29a5`
+- `feat/tesfamichael-auth-service-03-tests-docs` — `57cf9b8`
+
+### 2. Seid — `patron-service` (C2) — in progress
+
+- Component branch: `feat/seid-patron-service`
+- `feat/seid-patron-service-01-contract-shared-kit`
+- `feat/seid-patron-service-02-patron-core`
+- `feat/seid-patron-service-03-tests-docs`
+
+### 3. Yabets — `catalog-service` (C3) — pending
+
+- Component branch: `feat/yabets-catalog-service`
+- `feat/yabets-catalog-service-01-contract-schema`
+- `feat/yabets-catalog-service-02-catalog-core`
+- `feat/yabets-catalog-service-03-tests-docs`
+
+### 4. Selamawit — `circulation-service` (C4) — pending
+
+- Component branch: `feat/selamawit-circulation-service`
+- `feat/selamawit-circulation-service-01-contract-clients`
+- `feat/selamawit-circulation-service-02-circulation-core`
+- `feat/selamawit-circulation-service-03-tests-docs`
+
+### 5. Yonas — `fine-service` (C5) — pending
+
+- Component branch: `feat/yonas-fine-service`
+- `feat/yonas-fine-service-01-contract-payment-adapter`
+- `feat/yonas-fine-service-02-fine-payment-core`
+- `feat/yonas-fine-service-03-tests-docs`
+
+### 6. Thressa — `notification-service` (C6) — pending
+
+- Component branch: `feat/thressa-notification-service`
+- `feat/thressa-notification-service-01-contract-notification-engine`
+- `feat/thressa-notification-service-02-event-consumer-mailpit`
+- `feat/thressa-notification-service-03-tests-docs`
+
+### 7. Wendemagegn — `report-service` (C7) — pending details
+
+- Component branch: `feat/wendemagegn-report-service`
+- Subtask branches to be defined after identity details are supplied.
 
 ## Notes
 
 - Update `End commit` and `Work range` after each component branch is completed.
 - The final component branch tip becomes the source for the `pre-staging` → `staging` → `main` promotion PRs.
+- All actual/placeholder identities and pending status are recorded in `Branch_Strategy.md`.
 
 ## Completed ranges
 
@@ -39,6 +82,7 @@ This file records each member's component ownership, branch chain order, placeho
 - **Subtask 1:** `e3e5413` — Better Auth schema, auth OpenAPI contract, attribution map (`feat/tesfamichael-auth-service-01-better-auth-schema-contract`)
 - **Subtask 2:** `3ed29a5` — Better Auth integration, JWT/RBAC guards, user administration, audit logging (`feat/tesfamichael-auth-service-02-auth-core-rbac-audit`)
 - **Subtask 3:** `57cf9b8` — auth unit tests, docs, Chapter 5 reuse evaluation (`feat/tesfamichael-auth-service-03-tests-docs`)
+- **Attribution record commit:** `73e5e72`
 - **Work range:** `e3e5413..57cf9b8` (based on `717f0d5`)
 - **End commit:** `57cf9b8`
 - **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
