@@ -12,7 +12,7 @@ This file records each member's component ownership, branch chain order, commit 
 | Order | Member | GitHub username | Email | Commit identity | Component | Component branch | Base/start commit | Work range | End commit | Status |
 |---:|---|---|---|---|---|---|---|---|---|---|
 | 1 | Tesfamichael | `Tesfamichael12` | `tesfamichael@gmail.com` *(placeholder)* | `Tesfamichael <tesfamichael@gmail.com>` | `auth-service` (C1) | `feat/tesfamichael-auth-service` | `717f0d5` | `e3e5413..57cf9b8` (+ record `73e5e72`) | `57cf9b8` | Complete |
-| 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `73e5e72` | TBD | TBD | In progress |
+| 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `73e5e72` | `affcfce..7499218` (+ record commit) | `7499218` | Complete |
 | 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | TBD | TBD | TBD | Pending |
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | TBD | TBD | TBD | Pending |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | TBD | TBD | TBD | Pending |
@@ -85,4 +85,14 @@ This file records each member's component ownership, branch chain order, commit 
 - **Attribution record commit:** `73e5e72`
 - **Work range:** `e3e5413..57cf9b8` (based on `717f0d5`)
 - **End commit:** `57cf9b8`
+- **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
+
+### 2. Seid — `patron-service` (C2)
+
+- **Base/start commit:** `73e5e72` (auth-service tip)
+- **Subtask 1:** `affcfce` — branch register, identities, shared service kit, patron OpenAPI contract (`feat/seid-patron-service-01-contract-shared-kit`)
+- **Subtask 2:** `e253c01` — patron profiles, lazy provisioning, eligibility, events, audit (`feat/seid-patron-service-02-patron-core`)
+- **Subtask 3:** `7499218` — patron unit tests and README (`feat/seid-patron-service-03-tests-docs`)
+- **Work range:** `affcfce..7499218` (based on `73e5e72`)
+- **End commit:** `7499218`
 - **Merge style:** subtasks fast-forwarded into component branch; no merge commits.

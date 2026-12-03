@@ -74,7 +74,7 @@ main / pre-staging / staging (717f0d5)
 | Order | Member | GitHub username | Email | Commit identity (name <email>) | Component | Component branch | Subtask branches | Status |
 |---:|---|---|---|---|---|---|---|---|
 | 1 | Tesfamichael | `Tesfamichael12` | `tesfamichael@gmail.com` *(placeholder)* | `Tesfamichael <tesfamichael@gmail.com>` | `auth-service` (C1) | `feat/tesfamichael-auth-service` | `-01-better-auth-schema-contract`, `-02-auth-core-rbac-audit`, `-03-tests-docs` | Complete |
-| 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `-01-contract-shared-kit`, `-02-patron-core`, `-03-tests-docs` | In progress |
+| 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `-01-contract-shared-kit`, `-02-patron-core`, `-03-tests-docs` | Complete |
 | 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | `-01-contract-schema`, `-02-catalog-core`, `-03-tests-docs` | Pending |
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `-01-contract-clients`, `-02-circulation-core`, `-03-tests-docs` | Pending |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `-01-contract-payment-adapter`, `-02-fine-payment-core`, `-03-tests-docs` | Pending |
@@ -91,6 +91,14 @@ main / pre-staging / staging (717f0d5)
 | `feat/tesfamichael-auth-service-02-auth-core-rbac-audit` | `3ed29a5` | Better Auth + NestJS integration, JWT/RBAC guards, users service/controller, audit service |
 | `feat/tesfamichael-auth-service-03-tests-docs` | `57cf9b8` | Unit tests, auth README, Chapter 5 reuse evaluation, docs updates |
 | Attribution record (on component branch) | `73e5e72` | Recorded `e3e5413..57cf9b8` in attribution map |
+
+### Completed subtask branches — Seid (`patron-service`)
+
+| Subtask branch | Commit | Contents |
+|---|---|---|
+| `feat/seid-patron-service-01-contract-shared-kit` | `affcfce` | Branch strategy register, identity updates, shared `@libtrack/service-kit`, patron OpenAPI contract |
+| `feat/seid-patron-service-02-patron-core` | `e253c01` | Patron service/controller/module, profiles, eligibility, events, audit |
+| `feat/seid-patron-service-03-tests-docs` | `7499218` | Patron unit tests and README |
 
 ---
 
