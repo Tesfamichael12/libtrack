@@ -1,4 +1,4 @@
-import { HealthController } from './app.module';
+import { HealthController } from './health.controller';
 
 describe('patron-service health controller', () => {
   it('returns ok health metadata', () => {
