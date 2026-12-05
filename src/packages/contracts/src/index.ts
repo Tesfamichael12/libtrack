@@ -126,3 +126,31 @@ export interface BookProfile {
   availableCopies: number;
   copies?: BookCopyProfile[];
 }
+
+export const LOAN_STATUSES = ['CHECKED_OUT', 'RENEWED', 'RETURNED', 'OVERDUE'] as const;
+export type LoanStatus = (typeof LOAN_STATUSES)[number];
+
+export const RESERVATION_STATUSES = ['PENDING', 'READY', 'FULFILLED', 'CANCELLED', 'EXPIRED'] as const;
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
+
+export interface LoanProfile {
+  id: string;
+  copyId: string;
+  patronId: string;
+  borrowedAt: string;
+  dueAt: string;
+  returnedAt: string | null;
+  renewalCount: number;
+  status: LoanStatus;
+  overdueDays: number;
+}
+
+export interface ReservationProfile {
+  id: string;
+  bookId: string;
+  patronId: string;
+  status: ReservationStatus;
+  reservedAt: string;
+  expiresAt: string | null;
+  queuePosition: number | null;
+}
