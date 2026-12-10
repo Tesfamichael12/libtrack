@@ -1,19 +1,18 @@
-import { Controller, Get, Module } from '@nestjs/common';
-import type { ServiceHealth } from '@libtrack/contracts';
-
-@Controller('health')
-export class HealthController {
-  @Get()
-  getHealth(): ServiceHealth {
-    return {
-      status: 'ok',
-      service: 'fine-service',
-      timestamp: new Date().toISOString(),
-    };
-  }
-}
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { ServiceKitModule } from '@libtrack/service-kit';
+import { FinesModule } from './fines/fines.module';
+import { HealthController } from './health.controller';
 
 @Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env', '../../../.env'],
+    }),
+    ServiceKitModule,
+    FinesModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}
