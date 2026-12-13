@@ -16,7 +16,7 @@ This file records each member's component ownership, branch chain order, commit 
 | 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | `1b65e19` | `3e9d1a9..6b3a9b6` (+ record commit) | `6b3a9b6` | Complete |
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `ceff0b1` | `ab627bc..10627dc` (+ record commit) | `10627dc` | Complete |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `e168995` | `279c27f..d5fb173` (+ record commit) | `d5fb173` | Complete |
-| 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | TBD | TBD | TBD | Pending |
+| 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `398a6b9` | `ee48fdc..8b564e3` (+ record commit) | `8b564e3` | Complete |
 | 7 | Wendemagegn | *pending* | *pending* | *pending* | `report-service` (C7) | `feat/wendemagegn-report-service` | TBD | TBD | TBD | Pending details |
 
 ## Subtask branches by component
@@ -126,4 +126,14 @@ This file records each member's component ownership, branch chain order, commit 
 - **Subtask 3:** `d5fb173` — fine/payment unit tests and README (`feat/yonas-fine-service-03-tests-docs`)
 - **Work range:** `279c27f..d5fb173` (based on `e168995`)
 - **End commit:** `d5fb173`
+- **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
+
+### 6. Thressa — `notification-service` (C6)
+
+- **Base/start commit:** `398a6b9` (fine-service tip)
+- **Subtask 1:** `ee48fdc` — notification OpenAPI contract and shared notification types (`feat/thressa-notification-service-01-contract-notification-engine`)
+- **Subtask 2:** `606dce8` — event consumer, notification templates, Mailpit email, REST endpoints (`feat/thressa-notification-service-02-event-consumer-mailpit`)
+- **Subtask 3:** `8b564e3` — notification template/service unit tests and README (`feat/thressa-notification-service-03-tests-docs`)
+- **Work range:** `ee48fdc..8b564e3` (based on `398a6b9`)
+- **End commit:** `8b564e3`
 - **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
