@@ -208,3 +208,49 @@ export interface NotificationProfile {
   readAt: string | null;
   createdAt: string;
 }
+
+export interface ReportOverview {
+  generatedAt: string;
+  totalBooks: number;
+  totalCopies: number;
+  availableCopies: number;
+  checkedOutCopies: number;
+  totalPatrons: number;
+  activePatrons: number;
+  suspendedPatrons: number;
+  activeLoans: number;
+  overdueLoans: number;
+  unpaidFines: number;
+  unpaidFineAmount: number;
+  collectedFineAmount: number;
+}
+
+export interface LoanReportRow {
+  loanId: string;
+  status: LoanStatus;
+  patronId: string;
+  patronName: string;
+  patronEmail: string;
+  copyId: string;
+  barcode: string;
+  bookTitle: string;
+  bookAuthor: string;
+  borrowedAt: string;
+  dueAt: string;
+  returnedAt: string | null;
+  overdueDays: number;
+}
+
+export interface FineReportRow {
+  fineId: string;
+  status: FineStatus;
+  patronId: string;
+  patronName: string;
+  patronEmail: string;
+  loanId: string;
+  amount: number;
+  reason: string;
+  assessedAt: string;
+  paidAt: string | null;
+  paymentReference: string | null;
+}

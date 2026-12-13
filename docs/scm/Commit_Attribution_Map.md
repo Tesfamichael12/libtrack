@@ -17,7 +17,7 @@ This file records each member's component ownership, branch chain order, commit 
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `ceff0b1` | `ab627bc..10627dc` (+ record commit) | `10627dc` | Complete |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `e168995` | `279c27f..d5fb173` (+ record commit) | `d5fb173` | Complete |
 | 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `398a6b9` | `ee48fdc..8b564e3` (+ record commit) | `8b564e3` | Complete |
-| 7 | Wendemagegn | *pending* | *pending* | *pending* | `report-service` (C7) | `feat/wendemagegn-report-service` | TBD | TBD | TBD | Pending details |
+| 7 | Wendemagegn | `wende12github` | `wendmagegn9412@gmail.com` | `wende12github <wendmagegn9412@gmail.com>` | `report-service` (C7) | `feat/wendemagegn-report-service` | `26b51e2` | TBD | TBD | In progress |
 
 ## Subtask branches by component
 
@@ -63,10 +63,12 @@ This file records each member's component ownership, branch chain order, commit 
 - `feat/thressa-notification-service-02-event-consumer-mailpit` — `606dce8`
 - `feat/thressa-notification-service-03-tests-docs` — `8b564e3`
 
-### 7. Wendemagegn — `report-service` (C7) — pending details
+### 7. Wendemagegn — `report-service` (C7) — in progress
 
 - Component branch: `feat/wendemagegn-report-service`
-- Subtask branches to be defined after identity details are supplied.
+- `feat/wendemagegn-report-service-01-contract-report-engine`
+- `feat/wendemagegn-report-service-02-report-core-csv`
+- `feat/wendemagegn-report-service-03-tests-docs`
 
 ## Notes
 

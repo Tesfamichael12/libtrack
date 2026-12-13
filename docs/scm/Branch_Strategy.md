@@ -79,9 +79,9 @@ main / pre-staging / staging (717f0d5)
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `-01-contract-clients`, `-02-circulation-core`, `-03-tests-docs` | Complete |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `-01-contract-payment-adapter`, `-02-fine-payment-core`, `-03-tests-docs` | Complete |
 | 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `-01-contract-notification-engine`, `-02-event-consumer-mailpit`, `-03-tests-docs` | Complete |
-| 7 | Wendemagegn | *pending* | *pending* | *pending* (`Wendemagegn <wendemagegn@gmail.com>` placeholder) | `report-service` (C7) | `feat/wendemagegn-report-service` | *pending* | Pending details |
+| 7 | Wendemagegn | `wende12github` | `wendmagegn9412@gmail.com` | `wende12github <wendmagegn9412@gmail.com>` | `report-service` (C7) | `feat/wendemagegn-report-service` | `-01-contract-report-engine`, `-02-report-core-csv`, `-03-tests-docs` | In progress |
 
-> **Swap note:** Thressa and Wendemagegn were swapped per team instruction: Thressa takes `notification-service` (C6, order 6); Wendemagegn takes `report-service` (C7, order 7). Wendemagegn's real GitHub username/email are pending.
+> **Swap note:** Thressa and Wendemagegn were swapped per team instruction: Thressa takes `notification-service` (C6, order 6); Wendemagegn takes `report-service` (C7, order 7). Wendemagegn's details: GitHub `wende12github`, email `wendmagegn9412@gmail.com`.
 
 ### Completed subtask branches — Tesfamichael (`auth-service`)
 
@@ -141,7 +141,7 @@ main / pre-staging / staging (717f0d5)
 - Actual commit identity for each member is recorded in [`Commit_Attribution_Map.md`](Commit_Attribution_Map.md) and section 3 above.
 - Placeholder/pending values are marked explicitly:
   - Tesfamichael's commits used `Tesfamichael <tesfamichael@gmail.com>` (as established at auth-service time; GitHub handle `Tesfamichael12`).
-  - Wendemagegn's identity is pending until the team supplies it.
+  - Wendemagegn's identity: GitHub `wende12github`, email `wendmagegn9412@gmail.com` (arrived before report-service work began).
 - When real identities are supplied, docs are updated for future commits; already-created history is not rewritten unless the team explicitly requests it.
 
 ---
