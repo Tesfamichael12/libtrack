@@ -28,40 +28,40 @@ This file records each member's component ownership, branch chain order, commit 
 - `feat/tesfamichael-auth-service-02-auth-core-rbac-audit` — `3ed29a5`
 - `feat/tesfamichael-auth-service-03-tests-docs` — `57cf9b8`
 
-### 2. Seid — `patron-service` (C2) — in progress
+### 2. Seid — `patron-service` (C2) — complete
 
 - Component branch: `feat/seid-patron-service`
-- `feat/seid-patron-service-01-contract-shared-kit`
-- `feat/seid-patron-service-02-patron-core`
-- `feat/seid-patron-service-03-tests-docs`
+- `feat/seid-patron-service-01-contract-shared-kit` — `affcfce`
+- `feat/seid-patron-service-02-patron-core` — `e253c01`
+- `feat/seid-patron-service-03-tests-docs` — `7499218`
 
-### 3. Yabets — `catalog-service` (C3) — pending
+### 3. Yabets — `catalog-service` (C3) — complete
 
 - Component branch: `feat/yabets-catalog-service`
-- `feat/yabets-catalog-service-01-contract-schema`
-- `feat/yabets-catalog-service-02-catalog-core`
-- `feat/yabets-catalog-service-03-tests-docs`
+- `feat/yabets-catalog-service-01-contract-schema` — `3e9d1a9`
+- `feat/yabets-catalog-service-02-catalog-core` — `98b1b42`
+- `feat/yabets-catalog-service-03-tests-docs` — `6b3a9b6`
 
-### 4. Selamawit — `circulation-service` (C4) — pending
+### 4. Selamawit — `circulation-service` (C4) — complete
 
 - Component branch: `feat/selamawit-circulation-service`
-- `feat/selamawit-circulation-service-01-contract-clients`
-- `feat/selamawit-circulation-service-02-circulation-core`
-- `feat/selamawit-circulation-service-03-tests-docs`
+- `feat/selamawit-circulation-service-01-contract-clients` — `ab627bc`
+- `feat/selamawit-circulation-service-02-circulation-core` — `d81e967`
+- `feat/selamawit-circulation-service-03-tests-docs` — `10627dc`
 
-### 5. Yonas — `fine-service` (C5) — pending
+### 5. Yonas — `fine-service` (C5) — complete
 
 - Component branch: `feat/yonas-fine-service`
-- `feat/yonas-fine-service-01-contract-payment-adapter`
-- `feat/yonas-fine-service-02-fine-payment-core`
-- `feat/yonas-fine-service-03-tests-docs`
+- `feat/yonas-fine-service-01-contract-payment-adapter` — `279c27f`
+- `feat/yonas-fine-service-02-fine-payment-core` — `524d3a7`
+- `feat/yonas-fine-service-03-tests-docs` — `d5fb173`
 
-### 6. Thressa — `notification-service` (C6) — pending
+### 6. Thressa — `notification-service` (C6) — complete
 
 - Component branch: `feat/thressa-notification-service`
-- `feat/thressa-notification-service-01-contract-notification-engine`
-- `feat/thressa-notification-service-02-event-consumer-mailpit`
-- `feat/thressa-notification-service-03-tests-docs`
+- `feat/thressa-notification-service-01-contract-notification-engine` — `ee48fdc`
+- `feat/thressa-notification-service-02-event-consumer-mailpit` — `606dce8`
+- `feat/thressa-notification-service-03-tests-docs` — `8b564e3`
 
 ### 7. Wendemagegn — `report-service` (C7) — pending details
 
