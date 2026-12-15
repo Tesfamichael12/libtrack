@@ -79,7 +79,7 @@ main / pre-staging / staging (717f0d5)
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `-01-contract-clients`, `-02-circulation-core`, `-03-tests-docs` | Complete |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `-01-contract-payment-adapter`, `-02-fine-payment-core`, `-03-tests-docs` | Complete |
 | 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `-01-contract-notification-engine`, `-02-event-consumer-mailpit`, `-03-tests-docs` | Complete |
-| 7 | Wendemagegn | `wende12github` | `wendmagegn9412@gmail.com` | `wende12github <wendmagegn9412@gmail.com>` | `report-service` (C7) | `feat/wendemagegn-report-service` | `-01-contract-report-engine`, `-02-report-core-csv`, `-03-tests-docs` | In progress |
+| 7 | Wendemagegn | `wende12github` | `wendmagegn9412@gmail.com` | `wende12github <wendmagegn9412@gmail.com>` | `report-service` (C7) | `feat/wendemagegn-report-service` | `-01-contract-report-engine`, `-02-report-core-csv`, `-03-tests-docs` | Complete |
 
 > **Swap note:** Thressa and Wendemagegn were swapped per team instruction: Thressa takes `notification-service` (C6, order 6); Wendemagegn takes `report-service` (C7, order 7). Wendemagegn's details: GitHub `wende12github`, email `wendmagegn9412@gmail.com`.
 
@@ -131,6 +131,14 @@ main / pre-staging / staging (717f0d5)
 | `feat/thressa-notification-service-01-contract-notification-engine` | `ee48fdc` | Notification OpenAPI contract and shared notification types |
 | `feat/thressa-notification-service-02-event-consumer-mailpit` | `606dce8` | Event consumer, templates, Mailpit email and notification endpoints |
 | `feat/thressa-notification-service-03-tests-docs` | `8b564e3` | Notification tests and README |
+
+### Completed subtask branches — Wendemagegn (`report-service`)
+
+| Subtask branch | Commit | Contents |
+|---|---|---|
+| `feat/wendemagegn-report-service-01-contract-report-engine` | `fdcc36b` | Report OpenAPI contract, report domain types and identity update |
+| `feat/wendemagegn-report-service-02-report-core-csv` | `1ba2c62` | Overview, loan/fine reports and CSV export |
+| `feat/wendemagegn-report-service-03-tests-docs` | `ec58210` | Report/CSV unit tests and README |
 
 ---
 

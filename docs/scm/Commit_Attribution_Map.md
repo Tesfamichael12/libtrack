@@ -17,7 +17,7 @@ This file records each member's component ownership, branch chain order, commit 
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `ceff0b1` | `ab627bc..10627dc` (+ record commit) | `10627dc` | Complete |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `e168995` | `279c27f..d5fb173` (+ record commit) | `d5fb173` | Complete |
 | 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `398a6b9` | `ee48fdc..8b564e3` (+ record commit) | `8b564e3` | Complete |
-| 7 | Wendemagegn | `wende12github` | `wendmagegn9412@gmail.com` | `wende12github <wendmagegn9412@gmail.com>` | `report-service` (C7) | `feat/wendemagegn-report-service` | `26b51e2` | TBD | TBD | In progress |
+| 7 | Wendemagegn | `wende12github` | `wendmagegn9412@gmail.com` | `wende12github <wendmagegn9412@gmail.com>` | `report-service` (C7) | `feat/wendemagegn-report-service` | `26b51e2` | `fdcc36b..ec58210` (+ record commit) | `ec58210` | Complete |
 
 ## Subtask branches by component
 
@@ -63,12 +63,12 @@ This file records each member's component ownership, branch chain order, commit 
 - `feat/thressa-notification-service-02-event-consumer-mailpit` — `606dce8`
 - `feat/thressa-notification-service-03-tests-docs` — `8b564e3`
 
-### 7. Wendemagegn — `report-service` (C7) — in progress
+### 7. Wendemagegn — `report-service` (C7) — complete
 
 - Component branch: `feat/wendemagegn-report-service`
-- `feat/wendemagegn-report-service-01-contract-report-engine`
-- `feat/wendemagegn-report-service-02-report-core-csv`
-- `feat/wendemagegn-report-service-03-tests-docs`
+- `feat/wendemagegn-report-service-01-contract-report-engine` — `fdcc36b`
+- `feat/wendemagegn-report-service-02-report-core-csv` — `1ba2c62`
+- `feat/wendemagegn-report-service-03-tests-docs` — `ec58210`
 
 ## Notes
 
@@ -138,4 +138,14 @@ This file records each member's component ownership, branch chain order, commit 
 - **Subtask 3:** `8b564e3` — notification template/service unit tests and README (`feat/thressa-notification-service-03-tests-docs`)
 - **Work range:** `ee48fdc..8b564e3` (based on `398a6b9`)
 - **End commit:** `8b564e3`
+- **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
+
+### 7. Wendemagegn — `report-service` (C7)
+
+- **Base/start commit:** `26b51e2` (notification-service tip)
+- **Subtask 1:** `fdcc36b` — report OpenAPI contract, report domain types, Wendemagegn identity (`feat/wendemagegn-report-service-01-contract-report-engine`)
+- **Subtask 2:** `1ba2c62` — overview, loan/fine reports and CSV export (`feat/wendemagegn-report-service-02-report-core-csv`)
+- **Subtask 3:** `ec58210` — report and CSV unit tests, README (`feat/wendemagegn-report-service-03-tests-docs`)
+- **Work range:** `fdcc36b..ec58210` (based on `26b51e2`)
+- **End commit:** `ec58210`
 - **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
