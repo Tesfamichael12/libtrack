@@ -114,7 +114,11 @@ export class CirculationService {
       await this.catalogClient.updateCopyStatus(dto.copyId, 'CHECKED_OUT', authorization);
     } catch (error) {
       // Compensating action: restore the loan record if copy status update fails.
-      await prisma.loan.delete({ where: { id: loan.id } }).catch(() => undefined);
+      try {
+        await prisma.loan.delete({ where: { id: loan.id } });
+      } catch {
+        // Ignore cleanup failure and preserve the original catalog error.
+      }
       throw error;
     }
 
