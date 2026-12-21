@@ -1,9 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Alert } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 
@@ -55,63 +57,23 @@ export default function LoginPage() {
       {/* Left 42% Panel: Pine Night */}
       <section className="flex w-full flex-col justify-between gap-12 bg-pine-night p-10 text-warm-surface lg:w-[42%] xl:p-14">
         <div className="flex flex-col gap-5">
-          <div className="flex items-center gap-3">
-            <svg
-              aria-hidden="true"
-              className="h-7 w-7 shrink-0 text-warm-surface"
-              fill="none"
-              viewBox="0 0 28 28"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M14 3L24 7V14.5C24 20.1 19.7 24.7 14 26C8.3 24.7 4 20.1 4 14.5V7L14 3Z"
-                stroke="currentColor"
-                strokeLinejoin="round"
-                strokeWidth="1.75"
-              />
-              <path
-                d="M9.5 10.5H13.5V18.5H9.5V10.5Z"
-                stroke="currentColor"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M14.5 10.5H18.5V18.5H14.5V10.5Z"
-                stroke="currentColor"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-              />
-              <path d="M14 10.5V18.5" stroke="#B44A28" strokeLinecap="round" strokeWidth="1.75" />
-            </svg>
-            <span className="font-section-title text-section-title tracking-tight text-warm-surface">
-              LibTrack
-            </span>
-          </div>
+          <BrandLogo tone="light" />
           <p className="font-label-mono text-label-mono text-mist-muted">
             GROUP 8 · CAMPUS LIBRARY
           </p>
         </div>
 
         <div className="my-auto flex flex-col gap-8 py-4">
-          <div className="flex flex-col gap-4 rounded-xl border border-pine-soft bg-pine-night p-6">
-            <div className="flex h-20 items-end gap-2.5 border-b border-pine-soft pb-3">
-              <div className="h-16 w-6 rounded-lg bg-pine-soft" />
-              <div className="h-12 w-8 rounded-lg bg-sage-wash" />
-              <div className="h-16 w-5 rounded-lg bg-burnt-sienna" />
-              <div className="h-14 w-10 rounded-lg bg-pine-soft" />
-              <div className="h-10 w-6 rounded-lg bg-ochre-thread" />
-              <div className="h-16 flex-1 rounded-lg border border-pine-soft" />
-              <div className="h-14 w-7 rounded-lg bg-sage-wash" />
-            </div>
-            <div className="flex h-16 items-end gap-2.5 border-b border-pine-soft pb-3">
-              <div className="h-10 w-12 rounded-lg bg-pine-soft" />
-              <div className="h-12 w-5 rounded-lg bg-ochre-thread" />
-              <div className="h-12 w-9 rounded-lg bg-pine-soft" />
-              <div className="h-8 flex-1 rounded-lg border border-pine-soft" />
-              <div className="h-12 w-6 rounded-lg bg-burnt-sienna" />
-              <div className="h-10 w-8 rounded-lg bg-sage-wash" />
-            </div>
-            <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-col gap-4 rounded-xl border border-pine-soft bg-[#072920] p-5">
+            <Image
+              src="/images/books-shelf.png"
+              alt="Books arranged along a library shelf"
+              width={304}
+              height={90}
+              priority
+              className="h-auto w-full rounded-lg"
+            />
+            <div className="flex items-center justify-between border-t border-pine-soft pt-3">
               <span className="font-label-mono text-label-mono text-mist-muted">STACKS · A–Z</span>
               <span className="font-label-mono text-label-mono text-mist-muted">FOLIO ARCHIVE</span>
             </div>

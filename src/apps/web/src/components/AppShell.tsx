@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { BrandMark } from '@/components/BrandLogo';
 import { apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { initials } from '@/lib/format';
@@ -127,9 +128,7 @@ export function AppShell({
     return (
       <div className="flex min-h-dvh items-center justify-center bg-reading-paper">
         <div className="flex items-center gap-3 text-quiet-ink">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-burnt-sienna text-warm-surface">
-            <BookOpen className="h-4 w-4" />
-          </span>
+          <BrandMark tone="dark" className="h-9 w-9" />
           <span className="font-label-mono text-label-mono">Loading LibTrack…</span>
         </div>
       </div>
@@ -158,9 +157,7 @@ export function AppShell({
       <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 self-start flex-col justify-between overflow-y-auto border-r border-pine-soft bg-pine-night text-warm-surface lg:flex">
         <div>
           <div className="flex items-center gap-3 border-b border-pine-soft px-6 py-5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-burnt-sienna">
-              <BookOpen className="h-[18px] w-[18px] text-warm-surface" strokeWidth={1.8} />
-            </div>
+            <BrandMark tone="light" className="h-9 w-9" />
             <div className="flex flex-col">
               <span className="font-section-title text-section-title leading-none tracking-tight text-warm-surface">
                 LibTrack
@@ -247,9 +244,9 @@ export function AppShell({
             <Link
               href="/dashboard"
               aria-label="LibTrack dashboard"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pine-night text-warm-surface lg:hidden"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warm-surface lg:hidden"
             >
-              <BookOpen className="h-4 w-4" strokeWidth={1.8} />
+              <BrandMark tone="dark" className="h-7 w-7" />
             </Link>
             <h1 className="truncate font-section-title text-section-title text-library-ink">{title}</h1>
             <span className="hidden h-4 w-px bg-quiet-border sm:block" />
