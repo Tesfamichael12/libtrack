@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -7,6 +8,7 @@ import {
   CreditCard,
   User,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const checkItems = [
   'ISBN & barcode indexing per physical copy',
@@ -21,11 +23,8 @@ export default function HomePage() {
           aria-label="Primary Navigation"
           className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-3"
         >
-          <Link href="/" className="group flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-pine-night text-warm-surface transition-colors duration-150 group-hover:bg-pine-soft">
-              <BookOpen className="h-4 w-4" strokeWidth={1.8} />
-            </span>
-            <span className="font-section-title text-section-title text-pine-night">LibTrack</span>
+          <Link href="/" className="group inline-flex items-center">
+            <BrandLogo className="transition-opacity duration-150 group-hover:opacity-80" />
           </Link>
 
           <div className="hidden items-center gap-8 md:flex">
@@ -109,24 +108,15 @@ export default function HomePage() {
                     <span className="font-label-mono text-label-mono text-pine-night">SHELF A-01</span>
                   </div>
 
-                  <div aria-hidden="true" className="mb-6 grid grid-cols-12 gap-1.5">
-                    <div className="col-span-2 flex h-14 flex-col justify-end rounded bg-pine-night p-1.5">
-                      <span className="h-0.5 w-full bg-warm-surface/30" />
-                    </div>
-                    <div className="col-span-1 h-14 rounded border border-quiet-border bg-sage-wash" />
-                    <div className="col-span-2 flex h-14 flex-col justify-between rounded bg-burnt-sienna p-1.5">
-                      <span className="h-0.5 w-full bg-warm-surface/40" />
-                      <span className="h-0.5 w-2/3 bg-warm-surface/40" />
-                    </div>
-                    <div className="col-span-3 flex h-14 flex-col justify-end rounded bg-pine-soft p-1.5">
-                      <span className="h-0.5 w-full bg-warm-surface/30" />
-                    </div>
-                    <div className="col-span-1 h-14 rounded border border-quiet-border bg-parchment-amber" />
-                    <div className="col-span-2 flex h-14 flex-col justify-between rounded bg-pine-night p-1.5">
-                      <span className="h-0.5 w-full bg-warm-surface/30" />
-                      <span className="h-0.5 w-1/2 bg-warm-surface/30" />
-                    </div>
-                    <div className="col-span-1 h-14 rounded border border-quiet-border bg-sage-wash" />
+                  <div className="mb-6 overflow-hidden rounded-xl border border-quiet-border bg-[#072920]">
+                    <Image
+                      src="/images/books-shelf.png"
+                      alt="Books arranged along a library shelf"
+                      width={304}
+                      height={90}
+                      priority
+                      className="h-auto w-full"
+                    />
                   </div>
 
                   <div className="rounded-xl border border-quiet-border bg-surface-container-low p-5">
