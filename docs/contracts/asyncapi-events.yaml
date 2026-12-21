@@ -1,0 +1,497 @@
+asyncapi: '2.6.0'
+info:
+  title: LibTrack Event Contracts
+  version: 1.1.0
+  description: |
+    Asynchronous domain events for LibTrack, transported as Redis Streams entries on the
+    `libtrack:events` stream. Each stream entry has two fields:
+      - `event`: the event type name (for example `loan.created`)
+      - `payload`: a JSON-encoded EventEnvelope
+    The envelope is `{ id, type, source, timestamp, data }`; the schemas below describe the
+    complete envelope for each event, including the event-specific `data` object.
+    Consumers use Redis consumer groups (`notification-service`, `fine-service`) and ACK after
+    handling. Event handlers are written to be safe to retry; consumers skip malformed payloads.
+  contact:
+    name: Group 8 - LibTrack
+  license:
+    name: Academic project
+defaultContentType: application/json
+servers:
+  local-redis:
+    url: redis://localhost:6379
+    protocol: redis
+    description: Local Docker Compose Redis 7 instance carrying the libtrack:events stream.
+  compose-redis:
+    url: redis://redis:6379
+    protocol: redis
+    description: Redis service inside Docker Compose network.
+channels:
+  "libtrack:events":
+    description: |
+      Redis Stream key: `libtrack:events`.
+      Every service publishes by XADD with field `event` and field `payload` (JSON envelope).
+      Consumer groups currently used: `notification-service` (all events) and `fine-service`
+      (`loan.returned`, `loan.overdue`). `patron.registered`, `loan.created`, `loan.returned`,
+      `reservation.ready`, `fine.assessed`, and `fine.paid` are emitted by the implemented
+      services. `loan.due_soon` and `loan.overdue` are reserved for the scheduled reminder
+      producer (CR-003); their payloads are documented here because the consumers and
+      notification templates already understand them.
+    publish:
+      operationId: publishLibTrackEvent
+      summary: Publish a LibTrack domain event into the Redis stream
+      message:
+        oneOf:
+          - $ref: '#/components/messages/PatronRegistered'
+          - $ref: '#/components/messages/LoanCreated'
+          - $ref: '#/components/messages/LoanReturned'
+          - $ref: '#/components/messages/LoanDueSoon'
+          - $ref: '#/components/messages/LoanOverdue'
+          - $ref: '#/components/messages/ReservationReady'
+          - $ref: '#/components/messages/FineAssessed'
+          - $ref: '#/components/messages/FinePaid'
+    subscribe:
+      operationId: consumeLibTrackEvent
+      summary: Consume and acknowledge LibTrack events as a Redis consumer group member
+      message:
+        oneOf:
+          - $ref: '#/components/messages/PatronRegistered'
+          - $ref: '#/components/messages/LoanCreated'
+          - $ref: '#/components/messages/LoanReturned'
+          - $ref: '#/components/messages/LoanDueSoon'
+          - $ref: '#/components/messages/LoanOverdue'
+          - $ref: '#/components/messages/ReservationReady'
+          - $ref: '#/components/messages/FineAssessed'
+          - $ref: '#/components/messages/FinePaid'
+components:
+  messages:
+    PatronRegistered:
+      name: patron.registered
+      title: Patron registered
+      summary: A library patron profile was created (welcome notification trigger)
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/PatronRegisteredEnvelope'
+      x-producers: [patron-service]
+      x-consumers: [notification-service]
+      x-status: implemented
+    LoanCreated:
+      name: loan.created
+      title: Loan created
+      summary: A book copy was checked out to a patron (due-date notice trigger)
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/LoanCreatedEnvelope'
+      x-producers: [circulation-service]
+      x-consumers: [notification-service]
+      x-status: implemented
+    LoanReturned:
+      name: loan.returned
+      title: Loan returned
+      summary: A borrowed copy was returned; overdueDays drives fine assessment
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/LoanReturnedEnvelope'
+      x-producers: [circulation-service]
+      x-consumers: [notification-service, fine-service]
+      x-status: implemented
+    LoanDueSoon:
+      name: loan.due_soon
+      title: Loan due soon
+      summary: Reserved reminder event for loans approaching their due date
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/LoanDueSoonEnvelope'
+      x-producers: [circulation-service]
+      x-consumers: [notification-service]
+      x-status: planned-cr-003
+    LoanOverdue:
+      name: loan.overdue
+      title: Loan overdue
+      summary: Reserved reminder event for overdue loans; consumers already support it
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/LoanOverdueEnvelope'
+      x-producers: [circulation-service]
+      x-consumers: [notification-service, fine-service]
+      x-status: planned-cr-003
+    ReservationReady:
+      name: reservation.ready
+      title: Reservation ready
+      summary: A held copy is ready for patron pickup
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/ReservationReadyEnvelope'
+      x-producers: [circulation-service]
+      x-consumers: [notification-service]
+      x-status: implemented
+    FineAssessed:
+      name: fine.assessed
+      title: Fine assessed
+      summary: A new overdue fine was assessed for a patron
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/FineAssessedEnvelope'
+      x-producers: [fine-service]
+      x-consumers: [notification-service]
+      x-status: implemented
+    FinePaid:
+      name: fine.paid
+      title: Fine paid
+      summary: A sandbox payment settled a fine (receipt notification trigger)
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/StreamEntryHeaders'
+      payload:
+        $ref: '#/components/schemas/FinePaidEnvelope'
+      x-producers: [fine-service]
+      x-consumers: [notification-service]
+      x-status: implemented
+  schemas:
+    StreamEntryHeaders:
+      type: object
+      description: Redis stream entry fields used by EventsService.publish/readGroup.
+      required: [event, payload]
+      additionalProperties: false
+      properties:
+        event:
+          type: string
+          enum:
+            - patron.registered
+            - loan.created
+            - loan.returned
+            - loan.due_soon
+            - loan.overdue
+            - reservation.ready
+            - fine.assessed
+            - fine.paid
+        payload:
+          type: string
+          description: JSON-encoded EventEnvelope matching the message payload schema.
+    ServiceName:
+      type: string
+      enum:
+        - auth-service
+        - patron-service
+        - catalog-service
+        - circulation-service
+        - fine-service
+        - notification-service
+        - report-service
+    EventEnvelopeBase:
+      type: object
+      required: [id, type, source, timestamp, data]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique event identifier generated with randomUUID().
+        type:
+          type: string
+          description: Event name.
+        source:
+          $ref: '#/components/schemas/ServiceName'
+        timestamp:
+          type: string
+          format: date-time
+        data:
+          type: object
+    PatronContact:
+      type: object
+      properties:
+        patronEmail:
+          type: string
+          format: email
+        patronName:
+          type: string
+        patronUserId:
+          type: string
+          format: uuid
+    PatronRegisteredData:
+      type: object
+      required: [patronId, userId, membershipNumber, fullName, email]
+      additionalProperties: false
+      properties:
+        patronId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        membershipNumber:
+          type: string
+          example: LT-2026-0001
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+    LoanCreatedData:
+      allOf:
+        - $ref: '#/components/schemas/PatronContact'
+        - type: object
+          required:
+            - loanId
+            - copyId
+            - patronId
+            - dueAt
+            - borrowedAt
+            - copyBarcode
+          properties:
+            loanId:
+              type: string
+              format: uuid
+            copyId:
+              type: string
+              format: uuid
+            patronId:
+              type: string
+              format: uuid
+            dueAt:
+              type: string
+              format: date-time
+            borrowedAt:
+              type: string
+              format: date-time
+            copyBarcode:
+              type: string
+              example: LT-C-DEMO001
+    LoanReturnedData:
+      allOf:
+        - $ref: '#/components/schemas/PatronContact'
+        - type: object
+          required: [loanId, copyId, patronId, dueAt, returnedAt, overdueDays]
+          properties:
+            loanId:
+              type: string
+              format: uuid
+            copyId:
+              type: string
+              format: uuid
+            patronId:
+              type: string
+              format: uuid
+            dueAt:
+              type: string
+              format: date-time
+            returnedAt:
+              type: string
+              format: date-time
+            overdueDays:
+              type: integer
+              minimum: 0
+    LoanDueSoonData:
+      allOf:
+        - $ref: '#/components/schemas/PatronContact'
+        - type: object
+          required: [loanId, copyId, patronId, dueAt]
+          properties:
+            loanId:
+              type: string
+              format: uuid
+            copyId:
+              type: string
+              format: uuid
+            patronId:
+              type: string
+              format: uuid
+            dueAt:
+              type: string
+              format: date-time
+    LoanOverdueData:
+      allOf:
+        - $ref: '#/components/schemas/PatronContact'
+        - type: object
+          required: [loanId, copyId, patronId, dueAt, overdueDays]
+          properties:
+            loanId:
+              type: string
+              format: uuid
+            copyId:
+              type: string
+              format: uuid
+            patronId:
+              type: string
+              format: uuid
+            dueAt:
+              type: string
+              format: date-time
+            overdueDays:
+              type: integer
+              minimum: 1
+    ReservationReadyData:
+      allOf:
+        - $ref: '#/components/schemas/PatronContact'
+        - type: object
+          required: [reservationId, bookId, patronId, expiresAt]
+          properties:
+            reservationId:
+              type: string
+              format: uuid
+            bookId:
+              type: string
+              format: uuid
+            patronId:
+              type: string
+              format: uuid
+            expiresAt:
+              type: string
+              format: date-time
+    FineAssessedData:
+      allOf:
+        - $ref: '#/components/schemas/PatronContact'
+        - type: object
+          required: [fineId, loanId, patronId, amount, overdueDays, reason]
+          properties:
+            fineId:
+              type: string
+              format: uuid
+            loanId:
+              type: string
+              format: uuid
+            patronId:
+              type: string
+              format: uuid
+            amount:
+              type: number
+              minimum: 0
+              example: 60
+            overdueDays:
+              type: integer
+              minimum: 1
+            reason:
+              type: string
+              example: Overdue fine (6 day(s))
+    FinePaidData:
+      allOf:
+        - $ref: '#/components/schemas/PatronContact'
+        - type: object
+          required: [fineId, paymentId, loanId, patronId, amount, reference]
+          properties:
+            fineId:
+              type: string
+              format: uuid
+            paymentId:
+              type: string
+              format: uuid
+            loanId:
+              type: string
+              format: uuid
+            patronId:
+              type: string
+              format: uuid
+            amount:
+              type: number
+              minimum: 0
+            reference:
+              type: string
+              example: PAY-DEMO-PAID-001
+    PatronRegisteredEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: patron.registered
+            source:
+              const: patron-service
+            data:
+              $ref: '#/components/schemas/PatronRegisteredData'
+    LoanCreatedEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: loan.created
+            source:
+              const: circulation-service
+            data:
+              $ref: '#/components/schemas/LoanCreatedData'
+    LoanReturnedEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: loan.returned
+            source:
+              const: circulation-service
+            data:
+              $ref: '#/components/schemas/LoanReturnedData'
+    LoanDueSoonEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: loan.due_soon
+            source:
+              const: circulation-service
+            data:
+              $ref: '#/components/schemas/LoanDueSoonData'
+    LoanOverdueEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: loan.overdue
+            source:
+              const: circulation-service
+            data:
+              $ref: '#/components/schemas/LoanOverdueData'
+    ReservationReadyEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: reservation.ready
+            source:
+              const: circulation-service
+            data:
+              $ref: '#/components/schemas/ReservationReadyData'
+    FineAssessedEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: fine.assessed
+            source:
+              const: fine-service
+            data:
+              $ref: '#/components/schemas/FineAssessedData'
+    FinePaidEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelopeBase'
+        - type: object
+          required: [type, source, data]
+          properties:
+            type:
+              const: fine.paid
+            source:
+              const: fine-service
+            data:
+              $ref: '#/components/schemas/FinePaidData'
