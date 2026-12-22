@@ -5,10 +5,11 @@ This folder anchors the SCD visual design and UML outputs.
 ## Figma front-end design tool (Section 3)
 
 - Figma project **Library Management System**: <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>
-- Team-supplied Figma reference assets: `logo.png` (recreated as code component
-  `src/apps/web/src/components/BrandLogo.tsx`, not used as a bitmap logo) and `books shelf .png`
-  (bundled as `src/apps/web/public/images/books-shelf.png` and used on the landing hero,
-  sign-in and registration shelf sections).
+- Team design direction and brand references are implemented as code-only components:
+  `src/apps/web/src/components/BrandLogo.tsx` (logo recreated in code, dark/light tones) and
+  `src/apps/web/src/components/BookshelfArt.tsx` (book-shelf composition taken from the Create
+  Account screen and reused on the landing hero, sign-in and registration panels). No bitmap
+  logo or shelf image is used in the app.
 - Figma is the listed front-end design tool; Stitch is used as an additional design tool for the
   custom design system and screen generation.
 

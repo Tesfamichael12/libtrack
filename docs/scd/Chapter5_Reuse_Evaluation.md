@@ -1,7 +1,7 @@
 # Chapter 5 Reuse Evaluation — LibTrack
 
 **Project:** LibTrack — Campus Library Book Borrowing System  
-**Team:** Group 8  
+**Team:** Group 7 Code Worriors  
 **Course:** Software Component Design (SWEG5107)
 
 This document evaluates the existing software components, libraries, and services reused by LibTrack. It applies the selection criteria from the course materials (functionality, compatibility, reliability, performance, scalability, ease of integration, maintainability, community support, security, and license/cost) and the reuse concepts from SCD Chapter 5 (reusing existing components, wrapping components as web services, microservices, API gateway, and asynchronous event-driven integration).
