@@ -30,7 +30,7 @@ Next.js web app (apps/web, port 3000)
 - **Events:** Redis Streams (`libtrack:events`) with AsyncAPI 2.6 contract and consumer groups
 - **Testing/CI:** Jest + Vitest + Node contract tests + GitHub Actions
 - **Reports:** filtered overview/loans/fines + CSV, PDF and XLSX export
-- **Design deliverables:** Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1), `DESIGN.md`, 15 Stitch screens, `docs/design/UI_Mockups.pdf`, `docs/design/UML_Component_Diagram.png`, shared code components `BrandLogo` and `BookshelfArt` (code-only logo/shelf artwork used consistently across landing, sign-in and registration)
+- **Design deliverables:** Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1), `DESIGN.md`, 15 Stitch screens, `docs/design/UI_Mockups.pdf`, `docs/design/UML_Component_Diagram.png`, shared code components `BrandLogo` and `BookshelfArt` (code-only logo/shelf artwork used consistently across landing, sign-in and registration)
 - **Payments:** deterministic `MockPaymentGateway` sandbox now; `PaymentGateway` interface is ready for a planned Stripe **test-mode** adapter (no real keys/charges in this baseline)
 - **Packaging:** one Dockerfile per service/web + `docker-compose.yml` + Mailpit mock inbox
 
@@ -105,6 +105,8 @@ Password for all accounts: `LibTrack@2026`
 | PATRON | `patron@libtrack.test` | Overdue loan + 60.00 ETB pending fine |
 | PATRON | `abebe@libtrack.test` | Eligible patron with one pending hold |
 
+> Local `pnpm test` requires Redis running (localhost:6379) because the fine-service event-flow test publishes/consumes real Redis Streams entries on DB 15; CI starts a Redis service for this.
+
 Local development without Docker (PostgreSQL/Redis/Mailpit running on localhost):
 
 ```bash
@@ -130,7 +132,7 @@ pnpm --filter @libtrack/web start
 - [Architecture](docs/architecture.md)
 - [Requirements](docs/requirements.md)
 - [SCD Final Report (Markdown)](docs/scd/SCD_Final_Report.md) · [PDF](docs/scd/SCD_Final_Report.pdf)
-- [SCD Tool Plan](docs/scd/Tool_Plan.md) · [Figma project](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1)
+- [SCD Tool Plan](docs/scd/Tool_Plan.md) · [Figma project](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1)
 - [Chapter 5 Reuse Evaluation](docs/scd/Chapter5_Reuse_Evaluation.md)
 - [Citations & AI Log](docs/scd/Citations_and_AI_Log.md) · [AI Usage Log](docs/AI_Usage_Log.md)
 - [Presentation & Demo Script](docs/scd/Presentation_and_Demo_Script.md)
