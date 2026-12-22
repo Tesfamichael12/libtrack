@@ -1,6 +1,6 @@
 # LibTrack — Campus Library Book Borrowing System
 
-**Team:** Group 8 (7 members, instructor-approved team size) · **Courses:** Software Component Design (SWEG5107) & Software Configuration Management (SCM)
+**Team:** Group 7 Code Worriors (7 members, instructor-approved team size) · **Courses:** Software Component Design (SWEG5107) & Software Configuration Management (SCM)
 
 LibTrack is a component-based, seven-service campus library system covering authentication and roles, patron membership, catalog and copy inventory, borrow/return/renew/reserve circulation, fines and sandbox payment, notifications, and reports.
 
@@ -30,7 +30,7 @@ Next.js web app (apps/web, port 3000)
 - **Events:** Redis Streams (`libtrack:events`) with AsyncAPI 2.6 contract and consumer groups
 - **Testing/CI:** Jest + Vitest + Node contract tests + GitHub Actions
 - **Reports:** filtered overview/loans/fines + CSV, PDF and XLSX export
-- **Design deliverables:** Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1), `DESIGN.md`, 15 Stitch screens, `docs/design/UI_Mockups.pdf`, `docs/design/UML_Component_Diagram.png`, code-recreated brand logo (`BrandLogo.tsx`) and Figma shelf artwork (`books-shelf.png`)
+- **Design deliverables:** Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1), `DESIGN.md`, 15 Stitch screens, `docs/design/UI_Mockups.pdf`, `docs/design/UML_Component_Diagram.png`, shared code components `BrandLogo` and `BookshelfArt` (code-only logo/shelf artwork used consistently across landing, sign-in and registration)
 - **Payments:** deterministic `MockPaymentGateway` sandbox now; `PaymentGateway` interface is ready for a planned Stripe **test-mode** adapter (no real keys/charges in this baseline)
 - **Packaging:** one Dockerfile per service/web + `docker-compose.yml` + Mailpit mock inbox
 

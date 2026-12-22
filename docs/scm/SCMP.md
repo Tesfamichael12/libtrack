@@ -1,7 +1,7 @@
 # Software Configuration Management Plan (SCMP) — LibTrack
 
 **Project:** LibTrack — Campus Library Book Borrowing System  
-**Team:** Group 8 (7 members)  
+**Team:** Group 7 Code Worriors (7 members)  
 **Status:** Draft placeholder — to be completed before `BL1` tag  
 **Target length:** 5–7 pages when exported to PDF
 

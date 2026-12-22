@@ -1,4 +1,4 @@
-# Branch Strategy — LibTrack (Group 8)
+# Branch Strategy — LibTrack (Group 7 Code Worriors)
 
 This document records the branch model, chain workflow, member branch register, subtask branches, commit identity policy, and promotion path used for LibTrack. It is part of the SCM evidence set.
 

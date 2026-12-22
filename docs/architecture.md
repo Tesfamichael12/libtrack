@@ -1,7 +1,7 @@
 # LibTrack Architecture
 
 **Project:** LibTrack — Campus Library Book Borrowing System  
-**Team:** Group 8 (7 members, instructor-approved team size)  
+**Team:** Group 7 Code Worriors (7 members, instructor-approved team size)  
 **Courses:** Software Component Design (SWEG5107) + Software Configuration Management (SCM)
 
 This document is the architecture baseline for both courses. It follows the SCD assignment Sections 3–6 and the concepts in SCD Chapter 5 (web services, REST/OpenAPI, microservices, API gateway, synchronous vs asynchronous communication, and Docker packaging).
@@ -178,7 +178,7 @@ LibTrack reuses existing components, libraries, and services instead of rebuildi
 | Better Auth + `@thallesp/nestjs-better-auth` | Auth library + NestJS integration | Credential storage, email/password sign-up/sign-in, sessions, account management | Framework-agnostic TypeScript auth library with Prisma adapter, maintained session/account model, active plugin ecosystem, and NestJS module; reduces custom credential-security code |
 | `@nestjs/jwt` | Library | Signed stateless bearer tokens for service-to-service RBAC | First-party NestJS JWT module; integrates with guards and `JWT_SECRET` configuration |
 | Docker / Docker Compose | Tooling | Independent packaging and orchestration | Meets SCD independent deployment requirement and supports reproducible demo |
-| Figma + Google Stitch | Design tools | Front-end design source/prototype (Figma link + logo/shelf references) and AI-assisted 15-screen design system generation (Stitch) | Figma is a Section 3 listed tool; Stitch provides the complete screen set and design tokens. Brand references `logo.png`/`books shelf .png` are recreated/used in `BrandLogo.tsx` and the landing/login/register shelf sections. |
+| Figma + Google Stitch | Design tools | Front-end design source/prototype (Figma link) and AI-assisted 15-screen design system generation (Stitch) | Figma is a Section 3 listed tool; Stitch provides the complete screen set and design tokens. Logo and shelf direction are implemented as code-only shared components `BrandLogo.tsx` and `BookshelfArt.tsx` across landing/login/register. |
 | Stripe test mode (planned payment provider) | External payment adapter target | The `PaymentGateway` abstraction allows a Stripe test-mode adapter behind `/api/payments/*` for the next integration iteration | Keeps the reusable adapter boundary; current baseline uses deterministic `MockPaymentGateway` only (no keys/real charges). |
 
 Detailed Chapter 5 reuse narrative, alternatives considered, trade-offs, and implementation evidence are maintained in [`docs/scd/Chapter5_Reuse_Evaluation.md`](scd/Chapter5_Reuse_Evaluation.md).

@@ -12,7 +12,7 @@ info:
     Consumers use Redis consumer groups (`notification-service`, `fine-service`) and ACK after
     handling. Event handlers are written to be safe to retry; consumers skip malformed payloads.
   contact:
-    name: Group 8 - LibTrack
+    name: Group 7 Code Worriors - LibTrack
   license:
     name: Academic project
 defaultContentType: application/json
