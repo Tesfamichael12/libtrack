@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -8,6 +7,7 @@ import {
   CreditCard,
   User,
 } from 'lucide-react';
+import { BookshelfArt } from '@/components/BookshelfArt';
 import { BrandLogo } from '@/components/BrandLogo';
 
 const checkItems = [
@@ -66,7 +66,7 @@ export default function HomePage() {
               <div className="mb-6 inline-flex items-center gap-2.5">
                 <span className="h-2 w-2 rounded-full bg-burnt-sienna" />
                 <span className="font-label-mono text-label-mono text-quiet-ink">
-                  GROUP 8 · CAMPUS LIBRARY
+                  GROUP 7 CODE WORRIORS · CAMPUS LIBRARY
                 </span>
               </div>
               <h1 className="mb-6 font-display-xl text-[clamp(3.25rem,7vw,6.25rem)] font-extrabold leading-[1.03] tracking-[-0.04em] text-library-ink">
@@ -108,15 +108,8 @@ export default function HomePage() {
                     <span className="font-label-mono text-label-mono text-pine-night">SHELF A-01</span>
                   </div>
 
-                  <div className="mb-6 overflow-hidden rounded-xl border border-quiet-border bg-[#072920]">
-                    <Image
-                      src="/images/books-shelf.png"
-                      alt="Books arranged along a library shelf"
-                      width={304}
-                      height={90}
-                      priority
-                      className="h-auto w-full"
-                    />
+                  <div className="mb-6 rounded-xl border border-quiet-border bg-pine-night p-5">
+                    <BookshelfArt />
                   </div>
 
                   <div className="rounded-xl border border-quiet-border bg-surface-container-low p-5">
@@ -441,7 +434,7 @@ export default function HomePage() {
       <footer className="w-full border-t border-quiet-border bg-surface">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 md:flex-row">
           <p className="font-label-mono text-label-mono text-quiet-ink">
-            LibTrack · Group 8 · Synthetic data only — no real personal or payment data.
+            LibTrack · Group 7 Code Worriors · Synthetic data only — no real personal or payment data.
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <Link

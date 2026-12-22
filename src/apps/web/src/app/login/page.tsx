@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { BookshelfArt } from '@/components/BookshelfArt';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Alert } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
@@ -59,21 +59,14 @@ export default function LoginPage() {
         <div className="flex flex-col gap-5">
           <BrandLogo tone="light" />
           <p className="font-label-mono text-label-mono text-mist-muted">
-            GROUP 8 · CAMPUS LIBRARY
+            GROUP 7 CODE WORRIORS · CAMPUS LIBRARY
           </p>
         </div>
 
         <div className="my-auto flex flex-col gap-8 py-4">
-          <div className="flex flex-col gap-4 rounded-xl border border-pine-soft bg-[#072920] p-5">
-            <Image
-              src="/images/books-shelf.png"
-              alt="Books arranged along a library shelf"
-              width={304}
-              height={90}
-              priority
-              className="h-auto w-full rounded-lg"
-            />
-            <div className="flex items-center justify-between border-t border-pine-soft pt-3">
+          <div className="flex flex-col gap-4 rounded-xl border border-pine-soft bg-pine-night p-6">
+            <BookshelfArt />
+            <div className="flex items-center justify-between pt-1">
               <span className="font-label-mono text-label-mono text-mist-muted">STACKS · A–Z</span>
               <span className="font-label-mono text-label-mono text-mist-muted">FOLIO ARCHIVE</span>
             </div>

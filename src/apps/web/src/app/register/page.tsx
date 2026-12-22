@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { UserPlus } from 'lucide-react';
+import { BookshelfArt } from '@/components/BookshelfArt';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Alert } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
@@ -168,17 +168,8 @@ export default function RegisterPage() {
       {/* Right 54%: Pine Night Editorial Panel */}
       <aside className="flex w-full flex-col justify-between bg-pine-night px-6 py-10 text-pine-mist sm:px-12 lg:w-[54%] lg:px-16 lg:py-14">
         <div className="w-full max-w-[600px]">
-          <div className="border-b border-pine-soft pb-9">
-            <div className="overflow-hidden rounded-xl bg-[#072920] p-3">
-              <Image
-                src="/images/books-shelf.png"
-                alt="Books arranged along a library shelf"
-                width={304}
-                height={90}
-                priority
-                className="h-auto w-full rounded-lg"
-              />
-            </div>
+          <div className="border-b border-pine-soft pb-10">
+            <BookshelfArt />
           </div>
 
           <div className="mt-10">
@@ -217,7 +208,7 @@ export default function RegisterPage() {
 
         <footer className="mt-12 flex items-center justify-between border-t border-pine-soft/70 pt-6">
           <p className="font-label-mono text-label-mono text-mist-muted/80">
-            Group 8 · Synthetic data only.
+            Group 7 Code Worriors · Synthetic data only.
           </p>
         </footer>
       </aside>
