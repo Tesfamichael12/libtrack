@@ -71,7 +71,7 @@ This document is the architecture baseline for both courses. It follows the SCD 
 
 | Component | Provided interface (lollipop) | Required interface (socket) |
 |---|---|---|
-| **C1 auth-service** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/verify`, `GET /api/users`, `PATCH /api/users/:id/role` | PostgreSQL (`users`, `audit_logs`); Redis event publisher |
+| **C1 auth-service** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/verify`, `GET /api/auth/me`, `GET /api/users`, `GET /api/users/:id`, `PATCH /api/users/:id/role` + Better Auth handler at `/api/better-auth/*` | PostgreSQL (`users`, `accounts`, `sessions`, `verifications`, `audit_logs`); Redis event publisher |
 | **C2 patron-service** | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/:id/eligibility` | C1 auth/JWT verification, PostgreSQL (`patrons`) |
 | **C3 catalog-service** | `GET/POST /api/books`, `GET/PATCH /api/books/:id`, `GET/POST /api/book-copies`, `GET /api/catalog/search`, `GET /api/book-copies/:id/label` | C1 auth/RBAC, PostgreSQL (`books`, `book_copies`) |
 | **C4 circulation-service** | `POST /api/loans`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, `POST /api/reservations`, `GET /api/loans` | C1 auth, C2 patron eligibility, C3 copy availability, PostgreSQL (`loans`, `reservations`), Redis events |
@@ -175,7 +175,8 @@ LibTrack reuses existing components, libraries, and services instead of rebuildi
 | Mailpit | Reused service | Mock email inbox for sandbox demo | Zero real email risk; SMTP listener + UI; ideal for testing/demo |
 | `qrcode` (npm) | Library | Book copy QR/barcode labels (CR-001) | Simple tested QR generation; small dependency |
 | `exceljs` + `pdfkit` | Libraries | CSV/PDF/XLSX report exports (CR-002) | Pure Node, no external service; supports styled reports |
-| `bcryptjs` / `@nestjs/jwt` | Libraries | Password hashing and JWT issuance | Standard auth building blocks; avoids custom crypto |
+| Better Auth + `@thallesp/nestjs-better-auth` | Auth library + NestJS integration | Credential storage, email/password sign-up/sign-in, sessions, account management | Framework-agnostic TypeScript auth library with Prisma adapter, maintained session/account model, active plugin ecosystem, and NestJS module; reduces custom credential-security code |
+| `@nestjs/jwt` | Library | Signed stateless bearer tokens for service-to-service RBAC | First-party NestJS JWT module; integrates with guards and `JWT_SECRET` configuration |
 | Docker / Docker Compose | Tooling | Independent packaging and orchestration | Meets SCD independent deployment requirement and supports reproducible demo |
 
 Detailed Chapter 5 reuse narrative and alternatives considered are maintained in `docs/scd/Chapter5_Reuse_Evaluation.md` (to be completed with implementation evidence).
@@ -189,6 +190,7 @@ Detailed Chapter 5 reuse narrative and alternatives considered are maintained in
 | Monorepo | pnpm workspaces + Turborepo |
 | Web | Next.js (App Router), React, TypeScript, Tailwind CSS |
 | Services | NestJS + TypeScript (7 services) |
+| Auth engine | Better Auth + `@thallesp/nestjs-better-auth` + NestJS JWT/RBAC |
 | Database | PostgreSQL 16 + Prisma |
 | Events | Redis Streams (`ioredis`) |
 | Testing | Jest (NestJS services), Vitest + Testing Library (web), integration tests |

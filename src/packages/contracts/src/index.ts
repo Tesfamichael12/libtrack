@@ -49,3 +49,31 @@ export interface AuthenticatedUser {
   fullName: string;
   role: UserRole;
 }
+
+export interface JwtPayload {
+  sub: string;
+  email: string;
+  role: UserRole;
+  name: string;
+  fullName: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  name: string;
+  role: UserRole;
+  isActive: boolean;
+  emailVerified: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  tokenType: 'Bearer';
+  expiresIn: string;
+  user: UserProfile;
+}

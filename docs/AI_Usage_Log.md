@@ -5,6 +5,7 @@ Per the course instructor's in-person guidance, AI tools and automation are allo
 | Date | Tool / Automation | Member / Owner | What it was used for | Verified / understood by |
 |---|---|---|---|---|
 | 2026-12-22 | OpenCode agent | Group 8 | Initial monorepo scaffold, architecture document, requirements draft | Pending team review |
+| 2026-12-22 | OpenCode agent | Tesfamichael (`auth-service`) | Better Auth/Prisma schema changes, NestJS auth/RBAC/audit implementation, OpenAPI auth contract, unit tests | Pending auth owner review |
 | | | | | |
 
 ## Rules
