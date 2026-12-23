@@ -5,6 +5,7 @@ import { FinesService } from './fines.service';
 import { MockPaymentGateway } from './mock-payment.gateway';
 import { PAYMENT_GATEWAY } from './payment-gateway.interface';
 import { PaymentsController } from './payments.controller';
+import { StripePaymentGateway } from './stripe-payment.gateway';
 
 @Module({
   controllers: [FinesController, PaymentsController],
@@ -13,7 +14,10 @@ import { PaymentsController } from './payments.controller';
     FinesEventConsumer,
     {
       provide: PAYMENT_GATEWAY,
-      useClass: MockPaymentGateway,
+      useFactory: () => {
+        const provider = (process.env.PAYMENT_PROVIDER ?? 'mock').toLowerCase();
+        return provider === 'stripe' ? new StripePaymentGateway() : new MockPaymentGateway();
+      },
     },
   ],
   exports: [FinesService],
