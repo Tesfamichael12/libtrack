@@ -41,6 +41,7 @@ AI-assisted design system/screen generation tool, **Playwright** for UI verifica
 | Stitch screen index + project URL | `docs/design/README.md` |
 | Design tokens, logo/shelf references and page recaps | `DESIGN.md` |
 | Mockup evidence PDF (17 pages) | `docs/design/UI_Mockups.pdf` |
+| Figma handoff pack (wireframes, component reference sheet, prototype flow map) | `docs/design/figma/` |
 | Screenshot evidence | `docs/design/screenshots/` |
 | Ball-and-socket UML component diagram | `docs/design/UML_Component_Diagram.png` / `.svg` |
 | OpenAPI + AsyncAPI contracts | `docs/contracts/` |
