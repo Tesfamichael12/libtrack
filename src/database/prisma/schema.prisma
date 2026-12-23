@@ -70,27 +70,77 @@ enum NotificationStatus {
   FAILED
 }
 
-// C1: auth-service owns User + AuditLog
+// C1: auth-service owns User + AuditLog + Better Auth Session/Account/Verification
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  email        String    @unique
-  passwordHash String    @map("password_hash")
-  fullName     String    @map("full_name")
-  role         UserRole  @default(PATRON)
-  isActive     Boolean   @default(true) @map("is_active")
-  lastLoginAt  DateTime? @map("last_login_at")
-  patron       Patron?
-  auditLogs    AuditLog[] @relation("ActorAuditLogs")
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  role          UserRole  @default(PATRON)
+  isActive      Boolean   @default(true) @map("is_active")
+  lastLoginAt   DateTime? @map("last_login_at")
+  patron        Patron?
+  auditLogs     AuditLog[] @relation("ActorAuditLogs")
   notifications Notification[]
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  sessions      Session[]
+  accounts      Account[]
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
 
   @@map("users")
 }
 
+model Session {
+  id        String   @id
+  token     String   @unique
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
 model AuditLog {
   id         String   @id @default(uuid()) @db.Uuid
-  actorId    String?  @map("actor_id") @db.Uuid
+  actorId    String?  @map("actor_id")
   actor      User?    @relation("ActorAuditLogs", fields: [actorId], references: [id], onDelete: SetNull)
   action     String
   entityType String   @map("entity_type")
@@ -106,7 +156,7 @@ model AuditLog {
 // C2: patron-service owns Patron
 model Patron {
   id               String            @id @default(uuid()) @db.Uuid
-  userId           String            @unique @map("user_id") @db.Uuid
+  userId           String            @unique @map("user_id")
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   membershipNumber String            @unique @map("membership_number")
   fullName         String            @map("full_name")
@@ -236,7 +286,7 @@ model Payment {
 // C6: notification-service owns Notification
 model Notification {
   id        String              @id @default(uuid()) @db.Uuid
-  userId    String?             @map("user_id") @db.Uuid
+  userId    String?             @map("user_id")
   user      User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
   patronId  String?             @map("patron_id") @db.Uuid
   patron    Patron?             @relation(fields: [patronId], references: [id], onDelete: SetNull)
