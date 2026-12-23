@@ -179,7 +179,7 @@ LibTrack reuses existing components, libraries, and services instead of rebuildi
 | `@nestjs/jwt` | Library | Signed stateless bearer tokens for service-to-service RBAC | First-party NestJS JWT module; integrates with guards and `JWT_SECRET` configuration |
 | Docker / Docker Compose | Tooling | Independent packaging and orchestration | Meets SCD independent deployment requirement and supports reproducible demo |
 | Figma + Google Stitch | Design tools | Front-end design source/prototype (Figma link) and AI-assisted 15-screen design system generation (Stitch) | Figma is a Section 3 listed tool; Stitch provides the complete screen set and design tokens. Logo and shelf direction are implemented as code-only shared components `BrandLogo.tsx` and `BookshelfArt.tsx` across landing/login/register. |
-| Stripe test mode (planned payment provider) | External payment adapter target | The `PaymentGateway` abstraction allows a Stripe test-mode adapter behind `/api/payments/*` for the next integration iteration | Keeps the reusable adapter boundary; current baseline uses deterministic `MockPaymentGateway` only (no keys/real charges). |
+| Stripe test mode (implemented opt-in payment provider) | External payment adapter provider | `StripePaymentGateway` implements `PaymentGateway` behind `/api/payments/*` when `PAYMENT_PROVIDER=stripe` | Enforces `PAYMENT_SANDBOX=true` and `sk_test_...` keys (live keys refused); uses Stripe test PaymentIntents/test payment method; `MockPaymentGateway` remains default (no real charges). |
 
 Detailed Chapter 5 reuse narrative, alternatives considered, trade-offs, and implementation evidence are maintained in [`docs/scd/Chapter5_Reuse_Evaluation.md`](scd/Chapter5_Reuse_Evaluation.md).
 
@@ -224,7 +224,7 @@ All services share one PostgreSQL database in this academic deployment, but each
 > business commands remain mediated through REST/events; a production deployment would replace
 > these direct reads with service APIs or materialized read models. The payment provider is an
 > injected `PaymentGateway` adapter inside the `fine-service` **Fine & Payment Adapter**
-> component; a Stripe test-mode adapter can be added later without changing the public API.
+> component; `StripePaymentGateway` (test mode only, opt-in) and `MockPaymentGateway` (default) implement that interface without changing the public API. `StripePaymentGateway` refuses live keys and non-sandbox mode.
 
 Synthetic seed data covers users of all roles, patrons, books/copies, active/overdue loans, fines/payments, and notifications.
 
