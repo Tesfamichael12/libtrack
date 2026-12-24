@@ -76,7 +76,7 @@ This document is the architecture baseline for both courses. It follows the SCD 
 | **C3 catalog-service** | `GET/POST /api/books`, `GET/PATCH /api/books/:id`, `GET/POST /api/book-copies`, `GET /api/catalog/search`, `GET /api/book-copies/:id/label` | C1 auth/RBAC, PostgreSQL (`books`, `book_copies`) |
 | **C4 circulation-service** | `POST /api/loans`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, `POST /api/reservations`, `GET /api/loans` | C1 auth, C2 patron eligibility, C3 copy availability, PostgreSQL (`loans`, `reservations`), Redis events |
 | **C5 fine-service** | `GET /api/fines`, `GET /api/fines/me`, `POST /api/fines/assess`, `POST /api/fines/:id/waive`, `POST /api/payments/initiate`, `GET /api/payments/:reference`, `POST /api/payments/:reference/confirm` | C1 auth, C4 loan data/events, PostgreSQL (`fines`, `payments`), sandbox/mock payment provider, Redis events |
-| **C6 notification-service** | Redis Streams consumer group + `GET /api/notifications`, `PATCH /api/notifications/:id/read` | Redis Streams, PostgreSQL (`notifications`), Mailpit SMTP (mock email) |
+| **C6 notification-service** | Redis Streams consumer group + `GET /api/notifications`, `GET /api/notifications/unread-count`, `PATCH /api/notifications/:id/read` | Redis Streams, PostgreSQL (`notifications`), Mailpit SMTP (mock email) |
 | **C7 report-service** | `GET /api/reports/overview`, `GET /api/reports/loans`, `GET /api/reports/fines`, `GET /api/reports/export` | C1 auth/RBAC, C2–C5 data via APIs/read queries, PostgreSQL read access |
 
 > The Next.js web app acts as the composition UI and BFF/API gateway using `next.config.mjs` rewrites. An infrastructure API gateway (e.g. Nginx) may be added later without changing the 7 business components.
