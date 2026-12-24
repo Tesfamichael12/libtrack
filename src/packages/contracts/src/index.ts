@@ -77,3 +77,27 @@ export interface AuthResponse {
   expiresIn: string;
   user: UserProfile;
 }
+
+export const PATRON_STATUSES = ['ACTIVE', 'SUSPENDED', 'EXPIRED'] as const;
+export type PatronStatus = (typeof PATRON_STATUSES)[number];
+
+export interface PatronProfile {
+  id: string;
+  userId: string;
+  membershipNumber: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  status: PatronStatus;
+  joinedAt: string;
+  expiresAt: string | null;
+}
+
+export interface PatronEligibility {
+  patron: PatronProfile;
+  eligible: boolean;
+  reasons: string[];
+  activeLoans: number;
+  pendingFines: number;
+  maxActiveLoans: number;
+}

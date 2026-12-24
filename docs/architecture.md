@@ -72,7 +72,7 @@ This document is the architecture baseline for both courses. It follows the SCD 
 | Component | Provided interface (lollipop) | Required interface (socket) |
 |---|---|---|
 | **C1 auth-service** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/verify`, `GET /api/auth/me`, `GET /api/users`, `GET /api/users/:id`, `PATCH /api/users/:id/role` + Better Auth handler at `/api/better-auth/*` | PostgreSQL (`users`, `accounts`, `sessions`, `verifications`, `audit_logs`); Redis event publisher |
-| **C2 patron-service** | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/:id/eligibility` | C1 auth/JWT verification, PostgreSQL (`patrons`) |
+| **C2 patron-service** | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/me`, `GET /api/patrons/:id/eligibility` | C1 auth/JWT verification, PostgreSQL (`patrons`), read aggregates from `loans`/`fines` for eligibility |
 | **C3 catalog-service** | `GET/POST /api/books`, `GET/PATCH /api/books/:id`, `GET/POST /api/book-copies`, `GET /api/catalog/search`, `GET /api/book-copies/:id/label` | C1 auth/RBAC, PostgreSQL (`books`, `book_copies`) |
 | **C4 circulation-service** | `POST /api/loans`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, `POST /api/reservations`, `GET /api/loans` | C1 auth, C2 patron eligibility, C3 copy availability, PostgreSQL (`loans`, `reservations`), Redis events |
 | **C5 fine-service** | `GET /api/fines`, `POST /api/fines/assess`, `POST /api/payments/initiate`, `POST /api/payments/:reference/confirm` | C1 auth, C4 loan data, PostgreSQL (`fines`, `payments`), sandbox/mock payment provider, Redis events |
