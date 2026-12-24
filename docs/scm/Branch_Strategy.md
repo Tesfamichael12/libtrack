@@ -76,7 +76,7 @@ main / pre-staging / staging (717f0d5)
 | 1 | Tesfamichael | `Tesfamichael12` | `tesfamichael@gmail.com` *(placeholder)* | `Tesfamichael <tesfamichael@gmail.com>` | `auth-service` (C1) | `feat/tesfamichael-auth-service` | `-01-better-auth-schema-contract`, `-02-auth-core-rbac-audit`, `-03-tests-docs` | Complete |
 | 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `-01-contract-shared-kit`, `-02-patron-core`, `-03-tests-docs` | Complete |
 | 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | `-01-contract-schema`, `-02-catalog-core`, `-03-tests-docs` | Complete |
-| 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `-01-contract-clients`, `-02-circulation-core`, `-03-tests-docs` | Pending |
+| 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `-01-contract-clients`, `-02-circulation-core`, `-03-tests-docs` | Complete |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `-01-contract-payment-adapter`, `-02-fine-payment-core`, `-03-tests-docs` | Pending |
 | 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `-01-contract-notification-engine`, `-02-event-consumer-mailpit`, `-03-tests-docs` | Pending |
 | 7 | Wendemagegn | *pending* | *pending* | *pending* (`Wendemagegn <wendemagegn@gmail.com>` placeholder) | `report-service` (C7) | `feat/wendemagegn-report-service` | *pending* | Pending details |
@@ -107,6 +107,14 @@ main / pre-staging / staging (717f0d5)
 | `feat/yabets-catalog-service-01-contract-schema` | `3e9d1a9` | Catalog OpenAPI contract and shared domain types |
 | `feat/yabets-catalog-service-02-catalog-core` | `98b1b42` | Books, copies, search and inventory updates |
 | `feat/yabets-catalog-service-03-tests-docs` | `6b3a9b6` | Catalog unit tests and README |
+
+### Completed subtask branches — Selamawit (`circulation-service`)
+
+| Subtask branch | Commit | Contents |
+|---|---|---|
+| `feat/selamawit-circulation-service-01-contract-clients` | `ab627bc` | Circulation OpenAPI contract, domain types and service URLs |
+| `feat/selamawit-circulation-service-02-circulation-core` | `d81e967` | Borrow/return/renew/reservation service and clients |
+| `feat/selamawit-circulation-service-03-tests-docs` | `10627dc` | Circulation unit tests and README |
 
 ---
 
