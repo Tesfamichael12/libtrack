@@ -188,3 +188,23 @@ export interface PaymentConfirmationResult {
   payment: PaymentProfile;
   fine: FineProfile;
 }
+
+export const NOTIFICATION_CHANNELS = ['IN_APP', 'EMAIL'] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+
+export const NOTIFICATION_STATUSES = ['PENDING', 'SENT', 'READ', 'FAILED'] as const;
+export type NotificationStatus = (typeof NOTIFICATION_STATUSES)[number];
+
+export interface NotificationProfile {
+  id: string;
+  userId: string | null;
+  patronId: string | null;
+  type: string;
+  channel: NotificationChannel;
+  subject: string;
+  body: string;
+  status: NotificationStatus;
+  sentAt: string | null;
+  readAt: string | null;
+  createdAt: string;
+}

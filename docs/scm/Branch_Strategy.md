@@ -78,7 +78,7 @@ main / pre-staging / staging (717f0d5)
 | 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | `-01-contract-schema`, `-02-catalog-core`, `-03-tests-docs` | Complete |
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `-01-contract-clients`, `-02-circulation-core`, `-03-tests-docs` | Complete |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `-01-contract-payment-adapter`, `-02-fine-payment-core`, `-03-tests-docs` | Complete |
-| 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `-01-contract-notification-engine`, `-02-event-consumer-mailpit`, `-03-tests-docs` | Pending |
+| 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | `-01-contract-notification-engine`, `-02-event-consumer-mailpit`, `-03-tests-docs` | Complete |
 | 7 | Wendemagegn | *pending* | *pending* | *pending* (`Wendemagegn <wendemagegn@gmail.com>` placeholder) | `report-service` (C7) | `feat/wendemagegn-report-service` | *pending* | Pending details |
 
 > **Swap note:** Thressa and Wendemagegn were swapped per team instruction: Thressa takes `notification-service` (C6, order 6); Wendemagegn takes `report-service` (C7, order 7). Wendemagegn's real GitHub username/email are pending.
@@ -123,6 +123,14 @@ main / pre-staging / staging (717f0d5)
 | `feat/yonas-fine-service-01-contract-payment-adapter` | `279c27f` | Fine/payment OpenAPI contract, domain types, mock payment adapter |
 | `feat/yonas-fine-service-02-fine-payment-core` | `524d3a7` | Fines service, sandbox payments, event-driven assessment |
 | `feat/yonas-fine-service-03-tests-docs` | `d5fb173` | Fine/payment unit tests and README |
+
+### Completed subtask branches — Thressa (`notification-service`)
+
+| Subtask branch | Commit | Contents |
+|---|---|---|
+| `feat/thressa-notification-service-01-contract-notification-engine` | `ee48fdc` | Notification OpenAPI contract and shared notification types |
+| `feat/thressa-notification-service-02-event-consumer-mailpit` | `606dce8` | Event consumer, templates, Mailpit email and notification endpoints |
+| `feat/thressa-notification-service-03-tests-docs` | `8b564e3` | Notification tests and README |
 
 ---
 
