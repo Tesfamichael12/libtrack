@@ -1,0 +1,369 @@
+openapi: 3.0.3
+info:
+  title: LibTrack Circulation Service (C4)
+  version: 1.0.0
+  description: Borrow, return, renew, reserve/hold workflow for LibTrack.
+servers:
+  - url: http://localhost:3004
+    description: Local development
+  - url: http://circulation-service:3004
+    description: Docker Compose internal service URL
+tags:
+  - name: Loans
+  - name: Reservations
+paths:
+  /api/loans:
+    get:
+      tags: [Loans]
+      summary: List loans (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: patronId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/LoanStatus"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Loan list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Loan"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    post:
+      tags: [Loans]
+      summary: Borrow a book copy (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLoanRequest"
+      responses:
+        "201":
+          description: Loan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        "400":
+          description: Validation error or patron ineligible
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Patron or copy not found
+        "409":
+          description: Copy unavailable
+  /api/loans/{id}:
+    get:
+      tags: [Loans]
+      summary: Get a loan (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LoanId"
+      responses:
+        "200":
+          description: Loan record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/loans/{id}/return:
+    post:
+      tags: [Loans]
+      summary: Return a borrowed copy (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LoanId"
+      responses:
+        "200":
+          description: Returned loan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Loan not found
+        "409":
+          description: Loan already returned
+  /api/loans/{id}/renew:
+    post:
+      tags: [Loans]
+      summary: Renew a loan (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LoanId"
+      responses:
+        "200":
+          description: Renewed loan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+        "400":
+          description: Renewal not allowed (max renewals reached)
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Loan not found
+        "409":
+          description: Loan already returned or overdue
+  /api/reservations:
+    get:
+      tags: [Reservations]
+      summary: List reservations (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: patronId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: bookId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/ReservationStatus"
+      responses:
+        "200":
+          description: Reservation list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reservation"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    post:
+      tags: [Reservations]
+      summary: Reserve/hold a book
+      description: PATRON reserves for themselves (patronId optional); staff may specify patronId.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReservationRequest"
+      responses:
+        "201":
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "404":
+          description: Patron or book not found
+        "409":
+          description: Duplicate active reservation
+  /api/reservations/{id}/ready:
+    patch:
+      tags: [Reservations]
+      summary: Mark a reservation ready for pickup (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ReservationId"
+      responses:
+        "200":
+          description: Ready reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Reservation is not pending
+  /api/reservations/{id}/cancel:
+    patch:
+      tags: [Reservations]
+      summary: Cancel a reservation (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ReservationId"
+      responses:
+        "200":
+          description: Cancelled reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Reservation cannot be cancelled
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    LoanId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ReservationId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    LoanStatus:
+      type: string
+      enum: [CHECKED_OUT, RENEWED, RETURNED, OVERDUE]
+    ReservationStatus:
+      type: string
+      enum: [PENDING, READY, FULFILLED, CANCELLED, EXPIRED]
+    Loan:
+      type: object
+      required: [id, copyId, patronId, borrowedAt, dueAt, renewalCount, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        copyId:
+          type: string
+          format: uuid
+        patronId:
+          type: string
+          format: uuid
+        borrowedAt:
+          type: string
+          format: date-time
+        dueAt:
+          type: string
+          format: date-time
+        returnedAt:
+          type: string
+          format: date-time
+          nullable: true
+        renewalCount:
+          type: integer
+        status:
+          $ref: "#/components/schemas/LoanStatus"
+        overdueDays:
+          type: integer
+          description: Computed overdue days from due date
+    CreateLoanRequest:
+      type: object
+      required: [patronId, copyId]
+      properties:
+        patronId:
+          type: string
+          format: uuid
+        copyId:
+          type: string
+          format: uuid
+        dueDays:
+          type: integer
+          minimum: 1
+          maximum: 60
+          default: 14
+    Reservation:
+      type: object
+      required: [id, bookId, patronId, status, reservedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookId:
+          type: string
+          format: uuid
+        patronId:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/ReservationStatus"
+        reservedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        queuePosition:
+          type: integer
+          nullable: true
+    CreateReservationRequest:
+      type: object
+      required: [bookId]
+      properties:
+        bookId:
+          type: string
+          format: uuid
+        patronId:
+          type: string
+          format: uuid
+          description: Optional for PATRON (defaults to own profile); staff should supply it
