@@ -1,12 +1,121 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
+@theme {
+  /* LibTrack palette — warm campus reading room, no generic SaaS blues. */
+  --color-reading-paper: #f3efe5;
+  --color-warm-surface: #fffdf8;
+  --color-pure-surface: #ffffff;
+  --color-pine-night: #10261f;
+  --color-pine-soft: #173f34;
+  --color-library-ink: #12211b;
+  --color-quiet-ink: #53625a;
+  --color-pine-mist: #e8efe9;
+  --color-mist-muted: #b7c8bf;
+  --color-burnt-sienna: #b44a28;
+  --color-sienna-deep: #93381d;
+  --color-ochre-thread: #c9912e;
+  --color-success-pine: #1d5c43;
+  --color-sage-wash: #ddebe2;
+  --color-warning-ochre: #8a5a0a;
+  --color-parchment-amber: #f6ead2;
+  --color-danger-oxblood: #9e3434;
+  --color-rose-paper: #f6e2df;
+  --color-quiet-border: #ded7c8;
+  --color-strong-border: #c7bfae;
+
+  /* Material seed tokens kept so Stitch-style surfaces stay consistent. */
+  --color-surface: #fdf9ef;
+  --color-background: #fdf9ef;
+  --color-surface-bright: #fdf9ef;
+  --color-surface-dim: #dddad0;
+  --color-surface-variant: #e6e2d8;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f7f3e9;
+  --color-surface-container: #f2eee4;
+  --color-surface-container-high: #ece8de;
+  --color-surface-container-highest: #e6e2d8;
+  --color-on-surface: #1c1c16;
+  --color-on-surface-variant: #57423c;
+  --color-inverse-surface: #31312a;
+  --color-inverse-on-surface: #f4f0e6;
+  --color-outline: #8a726b;
+  --color-outline-variant: #dec0b8;
+  --color-surface-tint: #a33e1d;
+  --color-primary: #943312;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #b44a28;
+  --color-on-primary-container: #ffe9e3;
+  --color-secondary: #4c635a;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #cce5da;
+  --color-on-secondary-container: #51675f;
+  --color-tertiary: #005b74;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #007594;
+  --color-on-tertiary-container: #d8f2ff;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body-lg: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-section-title: "Epilogue", ui-sans-serif, system-ui, sans-serif;
+  --font-page-title: "Epilogue", ui-sans-serif, system-ui, sans-serif;
+  --font-display-xl: "Epilogue", ui-sans-serif, system-ui, sans-serif;
+  --font-label-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body-lg--font-weight: 400;
+  --text-label-mono: 0.75rem;
+  --text-label-mono--line-height: 1.4;
+  --text-label-mono--letter-spacing: 0.08em;
+  --text-label-mono--font-weight: 500;
+  --text-section-title: 1.25rem;
+  --text-section-title--line-height: 1.2;
+  --text-section-title--letter-spacing: -0.02em;
+  --text-section-title--font-weight: 700;
+  --text-page-title: 2.25rem;
+  --text-page-title--line-height: 1.15;
+  --text-page-title--letter-spacing: -0.035em;
+  --text-page-title--font-weight: 700;
+  --text-display-xl: clamp(3.5rem, 8vw, 7rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-xl--font-weight: 800;
+
+  --radius: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-full: 9999px;
 }
 
-body {
-  margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+@layer base {
+  html {
+    background-color: var(--color-reading-paper);
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-reading-paper);
+    color: var(--color-library-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--color-burnt-sienna);
+    color: var(--color-warm-surface);
+  }
 }
