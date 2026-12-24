@@ -94,6 +94,8 @@ docker compose up --build
 - [Architecture](docs/architecture.md)
 - [Requirements](docs/requirements.md)
 - [SCM Plan](docs/scm/SCMP.md) *(draft placeholder)*
+- [Branch Strategy](docs/scm/Branch_Strategy.md)
+- [Commit Attribution Map](docs/scm/Commit_Attribution_Map.md)
 - [CI Register](docs/scm/CI_Register.md) *(draft placeholder)*
 - [SCD Report](docs/scd/SCD_Final_Report.md) *(draft placeholder)*
 - [AI Usage Log](docs/AI_Usage_Log.md)
