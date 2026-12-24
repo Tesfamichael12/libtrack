@@ -154,3 +154,37 @@ export interface ReservationProfile {
   expiresAt: string | null;
   queuePosition: number | null;
 }
+
+export const FINE_STATUSES = ['PENDING', 'PAID', 'WAIVED'] as const;
+export type FineStatus = (typeof FINE_STATUSES)[number];
+
+export const PAYMENT_STATUSES = ['PENDING', 'SUCCESS', 'FAILED'] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export interface FineProfile {
+  id: string;
+  loanId: string;
+  patronId: string;
+  amount: number;
+  reason: string;
+  status: FineStatus;
+  assessedAt: string;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface PaymentProfile {
+  id: string;
+  fineId: string;
+  amount: number;
+  provider: string;
+  reference: string;
+  status: PaymentStatus;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface PaymentConfirmationResult {
+  payment: PaymentProfile;
+  fine: FineProfile;
+}

@@ -15,7 +15,7 @@ This file records each member's component ownership, branch chain order, commit 
 | 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `73e5e72` | `affcfce..7499218` (+ record commit) | `7499218` | Complete |
 | 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | `1b65e19` | `3e9d1a9..6b3a9b6` (+ record commit) | `6b3a9b6` | Complete |
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | `ceff0b1` | `ab627bc..10627dc` (+ record commit) | `10627dc` | Complete |
-| 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | TBD | TBD | TBD | Pending |
+| 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | `e168995` | `279c27f..d5fb173` (+ record commit) | `d5fb173` | Complete |
 | 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | TBD | TBD | TBD | Pending |
 | 7 | Wendemagegn | *pending* | *pending* | *pending* | `report-service` (C7) | `feat/wendemagegn-report-service` | TBD | TBD | TBD | Pending details |
 
@@ -116,4 +116,14 @@ This file records each member's component ownership, branch chain order, commit 
 - **Subtask 3:** `10627dc` — circulation unit tests and README (`feat/selamawit-circulation-service-03-tests-docs`)
 - **Work range:** `ab627bc..10627dc` (based on `ceff0b1`)
 - **End commit:** `10627dc`
+- **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
+
+### 5. Yonas — `fine-service` (C5)
+
+- **Base/start commit:** `e168995` (circulation-service tip)
+- **Subtask 1:** `279c27f` — fine/payment OpenAPI contract, domain types, mock payment adapter (`feat/yonas-fine-service-01-contract-payment-adapter`)
+- **Subtask 2:** `524d3a7` — fines service, sandbox payments, event consumer (`feat/yonas-fine-service-02-fine-payment-core`)
+- **Subtask 3:** `d5fb173` — fine/payment unit tests and README (`feat/yonas-fine-service-03-tests-docs`)
+- **Work range:** `279c27f..d5fb173` (based on `e168995`)
+- **End commit:** `d5fb173`
 - **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
