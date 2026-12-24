@@ -13,7 +13,7 @@ This file records each member's component ownership, branch chain order, commit 
 |---:|---|---|---|---|---|---|---|---|---|---|
 | 1 | Tesfamichael | `Tesfamichael12` | `tesfamichael@gmail.com` *(placeholder)* | `Tesfamichael <tesfamichael@gmail.com>` | `auth-service` (C1) | `feat/tesfamichael-auth-service` | `717f0d5` | `e3e5413..57cf9b8` (+ record `73e5e72`) | `57cf9b8` | Complete |
 | 2 | Seid | `seid19hulle` | `seid.hulle@aastustudent.edu.et` | `seid19hulle <seid.hulle@aastustudent.edu.et>` | `patron-service` (C2) | `feat/seid-patron-service` | `73e5e72` | `affcfce..7499218` (+ record commit) | `7499218` | Complete |
-| 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | TBD | TBD | TBD | Pending |
+| 3 | Yabets | `yab3ts` | `yabetsanon@gmail.com` | `yab3ts <yabetsanon@gmail.com>` | `catalog-service` (C3) | `feat/yabets-catalog-service` | `1b65e19` | `3e9d1a9..6b3a9b6` (+ record commit) | `6b3a9b6` | Complete |
 | 4 | Selamawit | `selamawittefera` | `stefera292@gmail.com` | `selamawittefera <stefera292@gmail.com>` | `circulation-service` (C4) | `feat/selamawit-circulation-service` | TBD | TBD | TBD | Pending |
 | 5 | Yonas | `yonassolomon` | `yonas.solomonf@aastustudent.edu.et` | `yonassolomon <yonas.solomonf@aastustudent.edu.et>` | `fine-service` (C5) | `feat/yonas-fine-service` | TBD | TBD | TBD | Pending |
 | 6 | Thressa | `Thressamenilekk` | `thressamenilekk@gmail.com` | `Thressamenilekk <thressamenilekk@gmail.com>` | `notification-service` (C6) | `feat/thressa-notification-service` | TBD | TBD | TBD | Pending |
@@ -93,6 +93,17 @@ This file records each member's component ownership, branch chain order, commit 
 - **Subtask 1:** `affcfce` — branch register, identities, shared service kit, patron OpenAPI contract (`feat/seid-patron-service-01-contract-shared-kit`)
 - **Subtask 2:** `e253c01` — patron profiles, lazy provisioning, eligibility, events, audit (`feat/seid-patron-service-02-patron-core`)
 - **Subtask 3:** `7499218` — patron unit tests and README (`feat/seid-patron-service-03-tests-docs`)
+- **Attribution record commit:** `1b65e19`
 - **Work range:** `affcfce..7499218` (based on `73e5e72`)
 - **End commit:** `7499218`
+- **Merge style:** subtasks fast-forwarded into component branch; no merge commits.
+
+### 3. Yabets — `catalog-service` (C3)
+
+- **Base/start commit:** `1b65e19` (patron-service tip)
+- **Subtask 1:** `3e9d1a9` — catalog OpenAPI contract and shared domain types (`feat/yabets-catalog-service-01-contract-schema`)
+- **Subtask 2:** `98b1b42` — books, copies, search and inventory updates (`feat/yabets-catalog-service-02-catalog-core`)
+- **Subtask 3:** `6b3a9b6` — catalog unit tests and README (`feat/yabets-catalog-service-03-tests-docs`)
+- **Work range:** `3e9d1a9..6b3a9b6` (based on `1b65e19`)
+- **End commit:** `6b3a9b6`
 - **Merge style:** subtasks fast-forwarded into component branch; no merge commits.

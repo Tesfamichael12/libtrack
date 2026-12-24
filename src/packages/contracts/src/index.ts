@@ -101,3 +101,28 @@ export interface PatronEligibility {
   pendingFines: number;
   maxActiveLoans: number;
 }
+
+export const COPY_STATUSES = ['AVAILABLE', 'CHECKED_OUT', 'RESERVED', 'LOST', 'DAMAGED'] as const;
+export type CopyStatus = (typeof COPY_STATUSES)[number];
+
+export interface BookCopyProfile {
+  id: string;
+  bookId: string;
+  barcode: string;
+  shelfCode: string | null;
+  status: CopyStatus;
+  condition: string | null;
+}
+
+export interface BookProfile {
+  id: string;
+  isbn: string;
+  title: string;
+  author: string;
+  publisher: string | null;
+  category: string;
+  description: string | null;
+  totalCopies: number;
+  availableCopies: number;
+  copies?: BookCopyProfile[];
+}
