@@ -87,13 +87,13 @@ This document is the architecture baseline for both courses. It follows the SCD 
 
 | # | Component | Port | Member | Main bounded context | Tables owned (Prisma) |
 |---|---|---:|---|---|---|
-| C1 | `auth-service` | 3001 | M1 | Authentication, JWT, RBAC, audit log | `User`, `AuditLog` |
-| C2 | `patron-service` | 3002 | M2 | Patron membership and eligibility | `Patron` |
-| C3 | `catalog-service` | 3003 | M3 | Books, copies, inventory, labels/barcodes | `Book`, `BookCopy` |
-| C4 | `circulation-service` | 3004 | M4 | Borrow, return, renew, reserve/hold, overdue | `Loan`, `Reservation` |
-| C5 | `fine-service` | 3005 | M5 | Fine calculation and sandbox payment adapter | `Fine`, `Payment` |
-| C6 | `notification-service` | 3006 | M6 | Event-driven reminders and in-app/email notifications | `Notification` |
-| C7 | `report-service` | 3007 | M7 | Filtered reports and CSV/PDF/XLSX export | read-only / report views |
+| C1 | `auth-service` | 3001 | Tesfamichael | Authentication, JWT, RBAC, audit log | `User`, `AuditLog` |
+| C2 | `patron-service` | 3002 | Seid | Patron membership and eligibility | `Patron` |
+| C3 | `catalog-service` | 3003 | Yabets | Books, copies, inventory, labels/barcodes | `Book`, `BookCopy` |
+| C4 | `circulation-service` | 3004 | Selamawit | Borrow, return, renew, reserve/hold, overdue | `Loan`, `Reservation` |
+| C5 | `fine-service` | 3005 | Yonas | Fine calculation and sandbox payment adapter | `Fine`, `Payment` |
+| C6 | `notification-service` | 3006 | Thressa | Event-driven reminders and in-app/email notifications | `Notification` |
+| C7 | `report-service` | 3007 | Wendemagegn | Filtered reports and CSV/PDF/XLSX export | read-only / report views |
 
 Each component owns its code, unit tests, OpenAPI/AsyncAPI contract fragments, and Dockerfile. Shared types live in `src/packages/contracts`, and database access uses the shared Prisma package `src/database`.
 
