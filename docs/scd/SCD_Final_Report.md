@@ -354,6 +354,9 @@ schemes, and report export formats.
   <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>;
   its brand direction (logo and shelves) is implemented with code-only shared components
   `BrandLogo.tsx` and `BookshelfArt.tsx` reused across landing, login and register.
+- **Figma handoff pack:** `docs/design/figma/` contains 11 low-fidelity wireframes, a
+  component-library/UI-kit reference sheet, a prototype flow map, and step-by-step Figma import
+  and prototype instructions (generated in Stitch for assembly in Figma).
 - **Stitch outputs:** 15 screens — Landing, Sign in, Create account, Admin Dashboard, Patron
   Dashboard, Catalog & Copy Inventory, Patron Management, My Membership, Circulation & Holds,
   Patron Circulation & Holds, Fines & Sandbox Payments, My Fines, Notifications, Membership &
