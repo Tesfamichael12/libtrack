@@ -12,6 +12,7 @@
     "dev": "turbo run dev --parallel",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:integration": "node --test tests/integration/*.test.mjs",
     "db:generate": "pnpm --filter @libtrack/database prisma:generate",
     "db:push": "pnpm --filter @libtrack/database prisma:push",
     "db:migrate": "pnpm --filter @libtrack/database prisma:migrate",

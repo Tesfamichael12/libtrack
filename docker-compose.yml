@@ -16,6 +16,18 @@ services:
       timeout: 5s
       retries: 10
 
+  db-migrate:
+    build:
+      context: .
+      dockerfile: src/database/Dockerfile
+    container_name: libtrack-db-migrate
+    environment:
+      DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   redis:
     image: redis:7-alpine
     container_name: libtrack-redis
@@ -49,6 +61,9 @@ services:
       REDIS_URL: redis://redis:6379
       JWT_SECRET: libtrack_dev_jwt_secret_change_me
       JWT_EXPIRES_IN: 24h
+      BETTER_AUTH_SECRET: libtrack_dev_better_auth_secret_change_me_32chars
+      BETTER_AUTH_URL: http://localhost:3001
+      TRUSTED_ORIGINS: http://localhost:3000,http://localhost:8080
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: 1025
     ports:
@@ -56,6 +71,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -75,6 +92,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -94,6 +113,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -106,6 +127,8 @@ services:
       PORT: 3004
       DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
       REDIS_URL: redis://redis:6379
+      PATRON_SERVICE_URL: http://patron-service:3002
+      CATALOG_SERVICE_URL: http://catalog-service:3003
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: 1025
     ports:
@@ -113,6 +136,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -125,8 +150,11 @@ services:
       PORT: 3005
       DATABASE_URL: postgresql://libtrack:libtrack_dev_password@postgres:5432/libtrack?schema=public
       REDIS_URL: redis://redis:6379
-      PAYMENT_PROVIDER: mock
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
       PAYMENT_SANDBOX: "true"
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_CURRENCY: ${STRIPE_CURRENCY:-usd}
+      STRIPE_TEST_PAYMENT_METHOD: ${STRIPE_TEST_PAYMENT_METHOD:-pm_card_visa}
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: 1025
     ports:
@@ -134,6 +162,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -153,6 +183,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -172,6 +204,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
