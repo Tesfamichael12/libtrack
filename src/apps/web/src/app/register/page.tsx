@@ -1,9 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { UserPlus } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Alert } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 
@@ -48,22 +50,8 @@ export default function RegisterPage() {
       {/* Left 46%: Reading Paper Form Canvas */}
       <section className="flex w-full flex-col justify-between border-b border-quiet-border bg-reading-paper px-6 py-10 sm:px-12 lg:w-[46%] lg:border-b-0 lg:border-r lg:px-16 lg:py-14">
         <div className="w-full max-w-[560px]">
-          <Link href="/" className="inline-flex items-center gap-2.5 focus:outline-none">
-            <svg
-              aria-hidden="true"
-              className="h-[26px] w-[26px]"
-              fill="none"
-              viewBox="0 0 28 28"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect fill="#10261F" height="22" rx="1.5" width="6" x="2" y="3" />
-              <rect fill="#173F34" height="19" rx="1.5" width="6" x="10" y="6" />
-              <rect fill="#B44A28" height="21" rx="1.5" transform="rotate(6 18 4)" width="6" x="18" y="4" />
-              <line stroke="#12211B" strokeLinecap="round" strokeWidth="1.5" x1="1" x2="27" y1="26" y2="26" />
-            </svg>
-            <span className="font-section-title text-section-title tracking-tight text-pine-night">
-              LibTrack
-            </span>
+          <Link href="/" className="inline-flex focus:outline-none">
+            <BrandLogo />
           </Link>
 
           <header className="mt-12">
@@ -180,29 +168,17 @@ export default function RegisterPage() {
       {/* Right 54%: Pine Night Editorial Panel */}
       <aside className="flex w-full flex-col justify-between bg-pine-night px-6 py-10 text-pine-mist sm:px-12 lg:w-[54%] lg:px-16 lg:py-14">
         <div className="w-full max-w-[600px]">
-          <div className="border-b border-pine-soft pb-10">
-            <div className="flex h-36 items-end gap-2.5">
-              <div className="flex h-32 w-10 flex-col justify-between rounded-t-lg border border-pine-mist/10 bg-pine-soft p-2">
-                <span className="h-0.5 w-full bg-mist-muted/30" />
-                <span className="h-0.5 w-4 bg-mist-muted/30" />
-              </div>
-              <div className="flex h-36 w-12 flex-col justify-between rounded-t-lg bg-burnt-sienna p-2.5">
-                <span className="h-0.5 w-full bg-warm-surface/40" />
-                <span className="h-0.5 w-full bg-warm-surface/40" />
-              </div>
-              <div className="flex h-24 w-8 flex-col justify-start rounded-t-lg bg-ochre-thread p-2">
-                <span className="h-0.5 w-full bg-pine-night/30" />
-              </div>
-              <div className="flex h-28 w-11 flex-col justify-between rounded-t-lg bg-sage-wash p-2">
-                <span className="h-0.5 w-full bg-pine-night/25" />
-                <span className="h-0.5 w-5 bg-pine-night/25" />
-              </div>
-              <div className="ml-1 flex h-32 w-9 origin-bottom rotate-6 flex-col justify-between rounded-t-lg border border-pine-mist/15 bg-pine-soft p-2">
-                <span className="h-0.5 w-full bg-ochre-thread/60" />
-                <span className="h-0.5 w-3 bg-mist-muted/30" />
-              </div>
+          <div className="border-b border-pine-soft pb-9">
+            <div className="overflow-hidden rounded-xl bg-[#072920] p-3">
+              <Image
+                src="/images/books-shelf.png"
+                alt="Books arranged along a library shelf"
+                width={304}
+                height={90}
+                priority
+                className="h-auto w-full rounded-lg"
+              />
             </div>
-            <div className="h-px w-full bg-pine-mist/25" />
           </div>
 
           <div className="mt-10">
