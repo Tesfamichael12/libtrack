@@ -1,6 +1,6 @@
 # LibTrack — 15-Minute Presentation & Live Demo Script
 
-**Course:** SWEG5107 Software Component Design — Group 8  
+**Course:** SWEG5107 Software Component Design — Group 7 Code Worriors  
 **Total:** 15 minutes (≈10 min presentation + ≈5 min live demo; keep 2 min buffer for questions)
 
 ## Before you present

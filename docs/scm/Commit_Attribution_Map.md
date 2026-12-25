@@ -1,4 +1,4 @@
-# Commit Attribution Map — LibTrack (Group 8)
+# Commit Attribution Map — LibTrack (Group 7 Code Worriors)
 
 This file records each member's component ownership, branch chain order, commit identity, and commit range.
 

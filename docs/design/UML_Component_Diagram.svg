@@ -7,7 +7,7 @@
 <rect x="0" y="0" width="2000" height="1220" rx="0" fill="#F3EFE5" stroke="none" stroke-width="0"/>
 <text x="48" y="58" font-family="Epilogue, Arial, sans-serif" font-size="30" font-weight="800" fill="#12211B" text-anchor="start">LibTrack — UML Component Diagram</text>
 <text x="48" y="86" font-family="Geist, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#53625A" text-anchor="start">«component» ball-and-socket view · 7 NestJS services + Next.js BFF + PostgreSQL + Redis Streams + Mailpit</text>
-<text x="1952" y="62" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#B44A28" text-anchor="end" letter-spacing="1">GROUP 8 · SCD</text>
+<text x="1952" y="62" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#B44A28" text-anchor="end" letter-spacing="1">GROUP 7 CODE WORRIORS · SCD</text>
 <circle cx="1500" cy="98" r="6" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
 <line x1="1500" y1="104" x2="1500" y2="116" stroke="#12211B" stroke-width="1.4" fill="none"/>
 <text x="1514" y="102" font-family="Geist, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">provided interface</text>
