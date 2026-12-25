@@ -1,0 +1,300 @@
+openapi: 3.0.3
+info:
+  title: LibTrack Report Management Service (C7)
+  version: 1.1.0
+  description: |
+    Role-restricted membership, circulation, and fine reports with filtered CSV, PDF, and XLSX export.
+    PDF/XLSX export fulfils the LibTrack report-management common feature; filters cover status and patron.
+servers:
+  - url: http://localhost:3007
+    description: Local development
+  - url: http://report-service:3007
+    description: Docker Compose internal service URL
+tags:
+  - name: Reports
+paths:
+  /api/reports/overview:
+    get:
+      tags: [Reports]
+      summary: Library overview metrics (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Overview metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportOverview"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /api/reports/loans:
+    get:
+      tags: [Reports]
+      summary: Loan report rows with optional status/patron filters (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [CHECKED_OUT, RENEWED, RETURNED, OVERDUE]
+        - name: patronId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Loan report rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoanReportRow"
+        "400":
+          description: Invalid filter
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /api/reports/fines:
+    get:
+      tags: [Reports]
+      summary: Fine/payment report rows with optional status/patron filters (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, PAID, WAIVED]
+        - name: patronId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Fine report rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FineReportRow"
+        "400":
+          description: Invalid filter
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /api/reports/export:
+    get:
+      tags: [Reports]
+      summary: Export a report as CSV, PDF, or XLSX (LIBRARIAN or ADMIN)
+      description: |
+        Exports the overview, loan report, or fine report. CSV contains the full row detail;
+        PDF and XLSX provide formatted, paginated/tabular report files. Optional status and
+        patronId filters apply to the loans and fines reports.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: report
+          in: query
+          schema:
+            type: string
+            enum: [overview, loans, fines]
+            default: overview
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, pdf, xlsx]
+            default: csv
+        - name: status
+          in: query
+          description: Optional row filter for loans/fines reports
+          schema:
+            type: string
+        - name: patronId
+          in: query
+          description: Optional patron filter for loans/fines reports
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          description: Optional loan report row limit (CSV report)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          description: Optional loan report row offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Report file export
+          content:
+            text/csv:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Invalid report/format/filter
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ReportOverview:
+      type: object
+      required:
+        - generatedAt
+        - totalBooks
+        - totalCopies
+        - availableCopies
+        - checkedOutCopies
+        - totalPatrons
+        - activePatrons
+        - suspendedPatrons
+        - activeLoans
+        - overdueLoans
+        - unpaidFines
+        - unpaidFineAmount
+        - collectedFineAmount
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        totalBooks:
+          type: integer
+        totalCopies:
+          type: integer
+        availableCopies:
+          type: integer
+        checkedOutCopies:
+          type: integer
+        totalPatrons:
+          type: integer
+        activePatrons:
+          type: integer
+        suspendedPatrons:
+          type: integer
+        activeLoans:
+          type: integer
+        overdueLoans:
+          type: integer
+        unpaidFines:
+          type: integer
+        unpaidFineAmount:
+          type: number
+        collectedFineAmount:
+          type: number
+    LoanReportRow:
+      type: object
+      properties:
+        loanId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [CHECKED_OUT, RENEWED, RETURNED, OVERDUE]
+        patronId:
+          type: string
+          format: uuid
+        patronName:
+          type: string
+        patronEmail:
+          type: string
+        copyId:
+          type: string
+          format: uuid
+        barcode:
+          type: string
+        bookTitle:
+          type: string
+        bookAuthor:
+          type: string
+        borrowedAt:
+          type: string
+          format: date-time
+        dueAt:
+          type: string
+          format: date-time
+        returnedAt:
+          type: string
+          format: date-time
+          nullable: true
+        overdueDays:
+          type: integer
+    FineReportRow:
+      type: object
+      properties:
+        fineId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING, PAID, WAIVED]
+        patronId:
+          type: string
+          format: uuid
+        patronName:
+          type: string
+        patronEmail:
+          type: string
+        loanId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        reason:
+          type: string
+        assessedAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        paymentReference:
+          type: string
+          nullable: true

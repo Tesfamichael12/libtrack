@@ -1,10 +1,10 @@
 # LibTrack — Campus Library Book Borrowing System
 
-**Team:** Group 8 · **Courses:** Software Component Design (SWEG5107) & Software Configuration Management (SCM)
+**Team:** Group 7 Code Worriors (7 members, instructor-approved team size) · **Courses:** Software Component Design (SWEG5107) & Software Configuration Management (SCM)
 
 LibTrack is a component-based, seven-service campus library system covering authentication and roles, patron membership, catalog and copy inventory, borrow/return/renew/reserve circulation, fines and sandbox payment, notifications, and reports.
 
-> **Status:** Architecture scaffold. Member branches and component implementation follow the agreed sequential workflow.
+> **Status:** Working implementation (v1.0 + SCD report/export completion). Seven backend services, synthetic database bootstrap, Stitch-designed Next.js UI, OpenAPI/AsyncAPI contracts, UML diagram, unit + contract tests, and SCD documentation are in place. SCM baselines/release records are being finalized separately.
 
 ## Architecture at a glance
 
@@ -24,12 +24,15 @@ Next.js web app (apps/web, port 3000)
         └── Mailpit (mock email inbox for local demos)
 ```
 
-- **Frontend:** Next.js (App Router) + React + TypeScript + Tailwind CSS
+- **Frontend:** Next.js (App Router) + React + TypeScript + Tailwind CSS v4; Stitch reading-room design system with fixed sidebar/top bar
 - **Backend:** 7 independently packaged NestJS + TypeScript services
-- **Database:** PostgreSQL 16 + Prisma
-- **Events:** Redis Streams
-- **Testing/CI:** Jest + Vitest + GitHub Actions
-- **Packaging:** one Dockerfile per service + `docker-compose.yml`
+- **Database:** PostgreSQL 16 + Prisma (migration + synthetic seed + `db-migrate` Compose bootstrap)
+- **Events:** Redis Streams (`libtrack:events`) with AsyncAPI 2.6 contract and consumer groups
+- **Testing/CI:** Jest + Vitest + Node contract tests + GitHub Actions
+- **Reports:** filtered overview/loans/fines + CSV, PDF and XLSX export
+- **Design deliverables:** Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1), `DESIGN.md`, 15 Stitch screens, `docs/design/UI_Mockups.pdf`, `docs/design/UML_Component_Diagram.png`, shared code components `BrandLogo` and `BookshelfArt` (code-only logo/shelf artwork used consistently across landing, sign-in and registration)
+- **Payments:** deterministic `MockPaymentGateway` (default) plus opt-in **Stripe test-mode** `StripePaymentGateway` behind the same `PaymentGateway` interface (`PAYMENT_PROVIDER=stripe`, `PAYMENT_SANDBOX=true`, `sk_test_...` key only; live keys refused; no real charges)
+- **Packaging:** one Dockerfile per service/web + `docker-compose.yml` + Mailpit mock inbox
 
 ## Services
 
@@ -73,13 +76,15 @@ libtrack/
 
 ```bash
 corepack enable
-pnpm install
+pnpm install --frozen-lockfile
 pnpm db:generate
-pnpm build
+pnpm typecheck
 pnpm test
+pnpm test:integration
+pnpm build
 ```
 
-Full stack (after component Dockerfiles are completed):
+Full stack with Docker Compose (PostgreSQL, Redis, Mailpit, migration/seed, 7 services, web):
 
 ```bash
 docker compose up --build
@@ -89,15 +94,53 @@ docker compose up --build
 - Mailpit inbox: <http://localhost:8025>
 - API health examples: `http://localhost:3001/health` … `http://localhost:3007/health`
 
+### Demo accounts (synthetic)
+
+Password for all accounts: `LibTrack@2026`
+
+| Role | Email | Seeded state |
+|---|---|---|
+| ADMIN | `admin@libtrack.test` | Full access incl. users/roles and reports |
+| LIBRARIAN | `librarian@libtrack.test` | Catalog, patrons, circulation, fines, reports |
+| PATRON | `patron@libtrack.test` | Overdue loan + 60.00 ETB pending fine |
+| PATRON | `abebe@libtrack.test` | Eligible patron with one pending hold |
+
+> Local `pnpm test` requires Redis running (localhost:6379) because the fine-service event-flow test publishes/consumes real Redis Streams entries on DB 15; CI starts a Redis service for this.
+
+Local development without Docker (PostgreSQL/Redis/Mailpit running on localhost):
+
+```bash
+export DATABASE_URL='postgresql://libtrack:libtrack_dev_password@localhost:5432/libtrack?schema=public'
+pnpm --filter @libtrack/database prisma:deploy
+pnpm db:seed
+# start services (ports 3001-3007) and web:
+pnpm --filter @libtrack/auth-service start
+pnpm --filter @libtrack/patron-service start
+pnpm --filter @libtrack/catalog-service start
+pnpm --filter @libtrack/circulation-service start
+pnpm --filter @libtrack/fine-service start
+pnpm --filter @libtrack/notification-service start
+pnpm --filter @libtrack/report-service start
+pnpm --filter @libtrack/web start
+```
+
+(The local Node services expect `JWT_SECRET`, `REDIS_URL`, `MAILPIT_SMTP_HOST=localhost`,
+`MAILPIT_SMTP_PORT=1025`, and `PORT` per service; Docker Compose sets these automatically.)
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [Requirements](docs/requirements.md)
-- [SCM Plan](docs/scm/SCMP.md) *(draft placeholder)*
-- [CI Register](docs/scm/CI_Register.md) *(draft placeholder)*
-- [SCD Report](docs/scd/SCD_Final_Report.md) *(draft placeholder)*
-- [AI Usage Log](docs/AI_Usage_Log.md)
+- [SCD Final Report (Markdown)](docs/scd/SCD_Final_Report.md) · [PDF](docs/scd/SCD_Final_Report.pdf)
+- [SCD Tool Plan](docs/scd/Tool_Plan.md) · [Figma project](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1)
+- [Chapter 5 Reuse Evaluation](docs/scd/Chapter5_Reuse_Evaluation.md)
+- [Citations & AI Log](docs/scd/Citations_and_AI_Log.md) · [AI Usage Log](docs/AI_Usage_Log.md)
+- [Presentation & Demo Script](docs/scd/Presentation_and_Demo_Script.md)
+- [Contracts (OpenAPI + AsyncAPI)](docs/contracts/README.md)
+- [Design assets & Stitch screen index](docs/design/README.md)
+- [Integration & contract tests](tests/integration/README.md) · [UI smoke script](tests/e2e/ui_smoke.py)
+- [SCM Plan](docs/scm/SCMP.md) · [Branch Strategy](docs/scm/Branch_Strategy.md) · [Commit Attribution Map](docs/scm/Commit_Attribution_Map.md) · [CI Register](docs/scm/CI_Register.md) *(SCM finalization in progress)*
 
 ## Synthetic data policy
 
-All seeded names, emails, member records, book titles, and transaction data are synthetic. No real personal data or real payment credentials are used. Payment integration is a local sandbox/mock adapter only.
+All seeded names, emails, member records, book titles, and transaction data are synthetic. No real personal data or real payment credentials are used. Payment integration defaults to the deterministic `MockPaymentGateway`; an opt-in `StripePaymentGateway` runs in **Stripe test mode only** (requires `PAYMENT_SANDBOX=true` and `sk_test_...`; live keys are refused, so no real money can move). Mailpit captures mock emails and sends no real mail.
