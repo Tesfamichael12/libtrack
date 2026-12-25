@@ -1,7 +1,7 @@
 # LibTrack Requirements
 
 **Project:** LibTrack — Campus Library Book Borrowing System  
-**Team:** Group 8 (7 members)  
+**Team:** Group 7 Code Worriors (7 members)  
 **Courses:** SCM Mini Project + Software Component Design (SWEG5107)
 
 ---

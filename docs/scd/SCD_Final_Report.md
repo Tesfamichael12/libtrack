@@ -1,7 +1,7 @@
 # LibTrack — Software Component Design Final Report
 
 **Project:** LibTrack — Campus Library Book Borrowing System  
-**Team:** Group 8 — 7 members (instructor-approved team size)  
+**Team:** Group 7 Code Worriors — 7 members (instructor-approved team size)  
 **Course:** Software Component Design (SWEG5107), 5th Year Software Engineering  
 **Institution:** Addis Ababa Science and Technology University, Department of Software Engineering  
 **Date:** December 2026
@@ -92,7 +92,7 @@ Docker/pnpm support UI verification and reproducible delivery.
 | Tool | Area | Why chosen | Outputs in this repository |
 |---|---|---|---|
 | **GitHub** | Repositories, collaboration, CI | Single remote for the team; branch-per-feature and PR review workflow; Actions run typecheck, unit tests, cross-component event test, contract tests, and build on every push; README documents setup and demo | `github.com/Tesfamichael12/libtrack`; feature/component branches; merged PRs; `.github/workflows/ci.yml`; README; commit history per component owner |
-| **Figma** | Front-end design | Listed design tool; team design source/prototype and brand reference assets; live link above used for design pages, shelf/storefront composition, logo reference and review | Figma project link; `logo.png` and `books shelf .png` references recreated/used in `BrandLogo.tsx` and `public/images/books-shelf.png` on landing/login/register; Figma reference recorded in `docs/design/README.md` |
+| **Figma** | Front-end design | Listed design tool; team design source/prototype and brand direction; live link above used for design pages, shelf/storefront composition, logo direction and review | Figma project link; logo/shelf direction implemented as code-only shared components `BrandLogo.tsx` and `BookshelfArt.tsx` reused on landing/login/register; Figma reference recorded in `docs/design/README.md` |
 | **Google Stitch** | Additional design tool (supporting) | Generated a bespoke design system and 15 complete high-fidelity screen states from the team's brief; used alongside Figma for screen generation/export | Stitch project `6467981195359269486` (**LibTrack — Campus Library**); design system `assets/df9106b0614841568d8341bec4672070`; **15 high-fidelity screens**; exported `docs/design/UI_Mockups.pdf`; `DESIGN.md` |
 | **Playwright + Chrome** | UI verification | Executable browser smoke test: role login, navigation, sticky shell under scroll, catalog filtering, eligibility, report downloads, patron routes, screenshots | `tests/e2e/ui_smoke.py`; screenshots in `docs/design/screenshots/`; executed during finalization against the live stack |
 | **GitHub Actions** | CI | Quality gate for every delivery branch; runs install, Prisma generate, typecheck, service + web tests (with Redis service for event-flow test), contract tests, and build | `.github/workflows/ci.yml` |
@@ -101,11 +101,12 @@ Docker/pnpm support UI verification and reproducible delivery.
 | **Prisma / PostgreSQL** | Data | Typed data access, migrations, seed, relational integrity | `src/database/prisma/schema.prisma`, migration, `seed.ts` |
 
 **Design-tool note:** Figma is the listed front-end design tool and source of the team's
-interactive design file and brand references; its logo and shelf references were rebuilt in code
-(`BrandLogo.tsx` and the `books-shelf.png` asset) and applied to the landing, login and register
-screens. Stitch complements Figma by generating the 15-screen high-fidelity set and the custom
-reading-room design system, exported to `docs/design/UI_Mockups.pdf`. Both sources are indexed in
-[`docs/design/README.md`](../design/README.md). A standalone summary is available in
+interactive design file and brand direction; its logo/shelf direction is implemented as code-only
+shared components (`BrandLogo.tsx` and `BookshelfArt.tsx`, the latter reused from the Create
+Account screen) and applied consistently to the landing, login and register screens with no
+bitmap image assets. Stitch complements Figma by generating the 15-screen high-fidelity set and
+the custom reading-room design system, exported to `docs/design/UI_Mockups.pdf`. Both sources are
+indexed in [`docs/design/README.md`](../design/README.md). A standalone summary is available in
 [`Tool_Plan.md`](Tool_Plan.md), and the presentation/demo runbook is in
 [`Presentation_and_Demo_Script.md`](Presentation_and_Demo_Script.md).
 
@@ -350,16 +351,17 @@ schemes, and report export formats.
   splits/bento grids; fine rules instead of heavy shadows.
 - **Figma design source:** the team's interactive Figma project is
   <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>;
-  its brand references (`logo.png`, `books shelf .png`) were used to implement the code-based
-  `BrandLogo` component and the shelf image asset in `src/apps/web/public/images/books-shelf.png`.
+  its brand direction (logo and shelves) is implemented with code-only shared components
+  `BrandLogo.tsx` and `BookshelfArt.tsx` reused across landing, login and register.
 - **Stitch outputs:** 15 screens — Landing, Sign in, Create account, Admin Dashboard, Patron
   Dashboard, Catalog & Copy Inventory, Patron Management, My Membership, Circulation & Holds,
   Patron Circulation & Holds, Fines & Sandbox Payments, My Fines, Notifications, Membership &
   Fee Reports, Admin Users & Roles — all linked in `docs/design/README.md` and exported in
   `docs/design/UI_Mockups.pdf`.
 - **Brand/shelf implementation:** `BrandLogo.tsx` reproduces the three-spine book mark over a
-  shelf rule with Epilogue wordmark (light/dark tones); `books-shelf.png` is used on the landing
-  hero card and sign-in/registration panels, matching the Stitch-generated layouts.
+  shelf rule with Epilogue wordmark (light/dark tones); `BookshelfArt.tsx` reuses the code
+  book-shelf composition from the Create Account screen on the landing hero card and
+  sign-in/registration panels (no bitmap assets).
 - **Implementation:** Tailwind v4 theme tokens in `globals.css`; shared `AppShell` with a fixed
   sticky Pine Night sidebar and sticky top bar; role-aware navigation; shared UI primitives
   (buttons with 44px targets/focus rings, inputs, status pills, alerts, empty states); public
