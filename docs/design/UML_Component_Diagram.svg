@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1220" viewBox="0 0 2000 1220">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#53625A"/></marker>
+<marker id="arrowRust" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B44A28"/></marker>
+<marker id="arrowPine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#173F34"/></marker>
+</defs>
+<rect x="0" y="0" width="2000" height="1220" rx="0" fill="#F3EFE5" stroke="none" stroke-width="0"/>
+<text x="48" y="58" font-family="Epilogue, Arial, sans-serif" font-size="30" font-weight="800" fill="#12211B" text-anchor="start">LibTrack — UML Component Diagram</text>
+<text x="48" y="86" font-family="Geist, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#53625A" text-anchor="start">«component» ball-and-socket view · 7 NestJS services + Next.js BFF + PostgreSQL + Redis Streams + Mailpit</text>
+<text x="1952" y="62" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#B44A28" text-anchor="end" letter-spacing="1">GROUP 7 CODE WORRIORS · SCD</text>
+<circle cx="1500" cy="98" r="6" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="1500" y1="104" x2="1500" y2="116" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<text x="1514" y="102" font-family="Geist, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">provided interface</text>
+<g transform="rotate(0 1618 98)"><path d="M 1618 92 A 6 6 0 0 0 1618 104" fill="none" stroke="#12211B" stroke-width="1.6"/></g>
+<line x1="1618" y1="104" x2="1618" y2="116" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<text x="1632" y="102" font-family="Geist, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">required interface</text>
+<line x1="1728" y1="98" x2="1744" y2="98" stroke="#53625A" stroke-width="1.4" fill="none" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<text x="1750" y="102" font-family="Geist, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">REST dependency</text>
+<line x1="1846" y1="98" x2="1862" y2="98" stroke="#B44A28" stroke-width="2" fill="none" marker-end="url(#arrowRust)"/>
+<text x="1868" y="102" font-family="Geist, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">domain event</text>
+<rect x="700" y="120" width="600" height="118" rx="12" fill="#FFFDF8" stroke="#12211B" stroke-width="1.6"/>
+<rect x="714" y="113" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="720" y1="117" x2="742" y2="117" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="718" y="150" font-family="Epilogue, Arial, sans-serif" font-size="20" font-weight="700" fill="#12211B" text-anchor="start">«component» Web UI / BFF</text>
+<text x="718" y="168" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Next.js App Router · React · Tailwind v4 · Stitch design system</text>
+<text x="718" y="188" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Provided: browser UI · routes /login /dashboard /catalog /patrons</text>
+<text x="718" y="204" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">/circulation /fines /notifications /reports /users</text>
+<text x="718" y="222" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" fill="#B44A28" text-anchor="start">Required: REST/OpenAPI × C1–C7</text>
+<g transform="rotate(90 1000.0 238)"><path d="M 1000.0 230 A 8 8 0 0 0 1000.0 246" fill="none" stroke="#12211B" stroke-width="1.6"/></g>
+<line x1="1000.0" y1="246" x2="1000.0" y2="280" stroke="#53625A" stroke-width="1.4" fill="none"/>
+<line x1="169.0" y1="280" x2="1825.0" y2="280" stroke="#53625A" stroke-width="1.4" fill="none"/>
+<text x="594.5" y="270" font-family="JetBrains Mono, monospace" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">REST / JSON via Next.js rewrites · OpenAPI 3 (C1–C7)</text>
+<line x1="169.0" y1="280" x2="169.0" y2="323" stroke="#53625A" stroke-width="1.3" fill="none"/>
+<circle cx="169.0" cy="330" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="169.0" y1="337" x2="169.0" y2="340" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<circle cx="169.0" cy="280" r="2.7" fill="#53625A"/>
+<line x1="445.0" y1="280" x2="445.0" y2="323" stroke="#53625A" stroke-width="1.3" fill="none"/>
+<circle cx="445.0" cy="330" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="445.0" y1="337" x2="445.0" y2="340" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<circle cx="445.0" cy="280" r="2.7" fill="#53625A"/>
+<line x1="721.0" y1="280" x2="721.0" y2="323" stroke="#53625A" stroke-width="1.3" fill="none"/>
+<circle cx="721.0" cy="330" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="721.0" y1="337" x2="721.0" y2="340" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<circle cx="721.0" cy="280" r="2.7" fill="#53625A"/>
+<line x1="997.0" y1="280" x2="997.0" y2="323" stroke="#53625A" stroke-width="1.3" fill="none"/>
+<circle cx="997.0" cy="330" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="997.0" y1="337" x2="997.0" y2="340" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<circle cx="997.0" cy="280" r="2.7" fill="#53625A"/>
+<line x1="1273.0" y1="280" x2="1273.0" y2="323" stroke="#53625A" stroke-width="1.3" fill="none"/>
+<circle cx="1273.0" cy="330" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="1273.0" y1="337" x2="1273.0" y2="340" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<circle cx="1273.0" cy="280" r="2.7" fill="#53625A"/>
+<line x1="1549.0" y1="280" x2="1549.0" y2="323" stroke="#53625A" stroke-width="1.3" fill="none"/>
+<circle cx="1549.0" cy="330" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="1549.0" y1="337" x2="1549.0" y2="340" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<circle cx="1549.0" cy="280" r="2.7" fill="#53625A"/>
+<line x1="1825.0" y1="280" x2="1825.0" y2="323" stroke="#53625A" stroke-width="1.3" fill="none"/>
+<circle cx="1825.0" cy="330" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="1825.0" y1="337" x2="1825.0" y2="340" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<circle cx="1825.0" cy="280" r="2.7" fill="#53625A"/>
+<rect x="40" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<rect x="54" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="60" y1="337" x2="82" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="54" y="370" font-family="Epilogue, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#12211B" text-anchor="start">C1 · auth-service</text>
+<text x="54" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3001</text>
+<text x="54" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Auth · users · RBAC</text>
+<text x="54" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/auth/*, /api/users/*</text>
+<text x="54" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Better Auth + JWT + audit log</text>
+<text x="54" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL (Prisma)</text>
+<rect x="316" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<rect x="330" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="336" y1="337" x2="358" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="330" y="370" font-family="Epilogue, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#12211B" text-anchor="start">C2 · patron-service</text>
+<text x="330" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3002</text>
+<text x="330" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Membership &amp; eligibility</text>
+<text x="330" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/patrons/*</text>
+<text x="330" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Checks status, expiry, loan</text>
+<text x="330" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">limit &amp; fines; PostgreSQL</text>
+<rect x="592" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<rect x="606" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="612" y1="337" x2="634" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="606" y="370" font-family="Epilogue, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#12211B" text-anchor="start">C4 · circulation-service</text>
+<text x="606" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3004</text>
+<text x="606" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Loans · holds · desk</text>
+<text x="606" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/loans/*,</text>
+<text x="606" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">/api/reservations/*</text>
+<text x="606" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: patron, catalog, DB, Redis</text>
+<rect x="868" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<rect x="882" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="888" y1="337" x2="910" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="882" y="370" font-family="Epilogue, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#12211B" text-anchor="start">C3 · catalog-service</text>
+<text x="882" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3003</text>
+<text x="882" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Catalog &amp; copy inventory</text>
+<text x="882" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/books/*,</text>
+<text x="882" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">/api/book-copies/*, /api/catalog/search</text>
+<text x="882" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL (Prisma)</text>
+<rect x="1144" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<rect x="1158" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="1164" y1="337" x2="1186" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="1158" y="370" font-family="Epilogue, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#12211B" text-anchor="start">C5 · fine-service</text>
+<text x="1158" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3005</text>
+<text x="1158" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Fines &amp; payment adapter</text>
+<text x="1158" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/fines/*,</text>
+<text x="1158" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">/api/payments/*; sandbox mock</text>
+<text x="1158" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL; Redis events</text>
+<rect x="1420" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<rect x="1434" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="1440" y1="337" x2="1462" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="1434" y="370" font-family="Epilogue, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#12211B" text-anchor="start">C6 · notification-service</text>
+<text x="1434" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3006</text>
+<text x="1434" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Event inbox &amp; Mailpit</text>
+<text x="1434" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/notifications/*</text>
+<text x="1434" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Consumes all event templates</text>
+<text x="1434" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL, Redis, SMTP</text>
+<rect x="1696" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<rect x="1710" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
+<line x1="1716" y1="337" x2="1738" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
+<text x="1710" y="370" font-family="Epilogue, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#12211B" text-anchor="start">C7 · report-service</text>
+<text x="1710" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3007</text>
+<text x="1710" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Reports &amp; exports</text>
+<text x="1710" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/reports/*</text>
+<text x="1710" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Overview, loans, fines</text>
+<text x="1710" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">CSV / PDF / XLSX exports</text>
+<text x="1710" y="476.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL (read models)</text>
+<line x1="547" y1="490" x2="507" y2="490" stroke="#12211B" stroke-width="1.5" fill="none"/>
+<circle cx="547" cy="490" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<g transform="rotate(0 507 490)"><path d="M 507 482 A 8 8 0 0 0 507 498" fill="none" stroke="#12211B" stroke-width="1.6"/></g>
+<line x1="717" y1="500" x2="735" y2="500" stroke="#12211B" stroke-width="1.5" fill="none"/>
+<g transform="rotate(180 717 500)"><path d="M 717 492 A 8 8 0 0 0 717 508" fill="none" stroke="#12211B" stroke-width="1.6"/></g>
+<circle cx="735" cy="500" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="64" y1="566" x2="1930" y2="566" stroke="#C7BFAE" stroke-width="1.2" fill="none"/>
+<line x1="169.0" y1="516" x2="169.0" y2="566" stroke="#C7BFAE" stroke-width="1.1" fill="none" stroke-dasharray="2 3"/>
+<g transform="rotate(90 169.0 516)"><path d="M 169.0 510 A 6 6 0 0 0 169.0 522" fill="none" stroke="#C7BFAE" stroke-width="1.6"/></g>
+<line x1="445.0" y1="516" x2="445.0" y2="566" stroke="#C7BFAE" stroke-width="1.1" fill="none" stroke-dasharray="2 3"/>
+<g transform="rotate(90 445.0 516)"><path d="M 445.0 510 A 6 6 0 0 0 445.0 522" fill="none" stroke="#C7BFAE" stroke-width="1.6"/></g>
+<line x1="721.0" y1="516" x2="721.0" y2="566" stroke="#C7BFAE" stroke-width="1.1" fill="none" stroke-dasharray="2 3"/>
+<g transform="rotate(90 721.0 516)"><path d="M 721.0 510 A 6 6 0 0 0 721.0 522" fill="none" stroke="#C7BFAE" stroke-width="1.6"/></g>
+<line x1="997.0" y1="516" x2="997.0" y2="566" stroke="#C7BFAE" stroke-width="1.1" fill="none" stroke-dasharray="2 3"/>
+<g transform="rotate(90 997.0 516)"><path d="M 997.0 510 A 6 6 0 0 0 997.0 522" fill="none" stroke="#C7BFAE" stroke-width="1.6"/></g>
+<line x1="1273.0" y1="516" x2="1273.0" y2="566" stroke="#C7BFAE" stroke-width="1.1" fill="none" stroke-dasharray="2 3"/>
+<g transform="rotate(90 1273.0 516)"><path d="M 1273.0 510 A 6 6 0 0 0 1273.0 522" fill="none" stroke="#C7BFAE" stroke-width="1.6"/></g>
+<line x1="1549.0" y1="516" x2="1549.0" y2="566" stroke="#C7BFAE" stroke-width="1.1" fill="none" stroke-dasharray="2 3"/>
+<g transform="rotate(90 1549.0 516)"><path d="M 1549.0 510 A 6 6 0 0 0 1549.0 522" fill="none" stroke="#C7BFAE" stroke-width="1.6"/></g>
+<line x1="1825.0" y1="516" x2="1825.0" y2="566" stroke="#C7BFAE" stroke-width="1.1" fill="none" stroke-dasharray="2 3"/>
+<g transform="rotate(90 1825.0 516)"><path d="M 1825.0 510 A 6 6 0 0 0 1825.0 522" fill="none" stroke="#C7BFAE" stroke-width="1.6"/></g>
+<rect x="46" y="850" width="580" height="132" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<line x1="336.0" y1="566" x2="336.0" y2="832" stroke="#C7BFAE" stroke-width="1.8" fill="none"/>
+<circle cx="336.0" cy="841" r="8" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<text x="64" y="878" font-family="Epilogue, Arial, sans-serif" font-size="16" font-weight="700" fill="#12211B" text-anchor="start">«database component» PostgreSQL 16</text>
+<text x="64" y="898" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Shared database · Prisma Client · service-owned tables</text>
+<text x="64" y="914" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">users, accounts, sessions, audit_logs → auth-service</text>
+<text x="64" y="930" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">patrons → patron-service · books, book_copies → catalog-service</text>
+<text x="64" y="946" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start">loans, reservations, fines, payments, notifications → owning services</text>
+<rect x="670" y="850" width="620" height="132" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<text x="688" y="878" font-family="Epilogue, Arial, sans-serif" font-size="16" font-weight="700" fill="#12211B" text-anchor="start">«message broker component» Redis 7 Streams</text>
+<text x="688" y="898" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Stream key: libtrack:events · AsyncAPI 2.6 contract</text>
+<text x="688" y="914" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Consumer groups: notification-service · fine-service</text>
+<text x="688" y="930" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Event envelope: { id, type, source, timestamp, data }</text>
+<text x="688" y="946" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">ACK after handling · malformed payloads skipped</text>
+<circle cx="980.0" cy="841" r="8" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="980.0" y1="849" x2="980.0" y2="850" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<rect x="1334" y="850" width="620" height="132" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
+<circle cx="1644.0" cy="841" r="8" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
+<line x1="1644.0" y1="849" x2="1644.0" y2="850" stroke="#12211B" stroke-width="1.4" fill="none"/>
+<text x="1352" y="878" font-family="Epilogue, Arial, sans-serif" font-size="16" font-weight="700" fill="#12211B" text-anchor="start">«external service» Mailpit (mock SMTP)</text>
+<text x="1352" y="898" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Docker service · SMTP :1025 · inbox UI :8025</text>
+<text x="1352" y="914" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Captures all notification emails for demos/tests</text>
+<text x="1352" y="930" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">No real email is sent; synthetic data only</text>
+<text x="1352" y="946" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Consumed only by notification-service</text>
+<path d="M 721.0 522 V 650 H 760 V 833" stroke="#B44A28" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowRust)"/>
+<text x="729.0" y="644" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#B44A28" text-anchor="start">publish loan.created / loan.returned / reservation.ready</text>
+<line x1="760" y1="833" x2="760" y2="841" stroke="#B44A28" stroke-width="1.6" fill="none"/>
+<path d="M 1273.0 522 V 690 H 890 V 833" stroke="#B44A28" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowRust)"/>
+<text x="1283.0" y="684" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#B44A28" text-anchor="start">publish fine.assessed / fine.paid · consume loan events</text>
+<line x1="890" y1="833" x2="890" y2="850" stroke="#B44A28" stroke-width="1.6" fill="none"/>
+<path d="M 1549.0 522 V 730 H 1010 V 833" stroke="#B44A28" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#arrowRust)"/>
+<text x="1557.0" y="724" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#B44A28" text-anchor="start">consume events → in-app + mock email</text>
+<line x1="1010" y1="833" x2="1010" y2="850" stroke="#B44A28" stroke-width="1.6" fill="none" stroke-dasharray="5 4"/>
+<path d="M 1629.0 522 V 780 H 1644 V 833" stroke="#173F34" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowPine)"/>
+<text x="1654" y="778" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#173F34" text-anchor="start">SMTP · Mailpit (no real email)</text>
+<line x1="1644" y1="833" x2="1644" y2="841" stroke="#173F34" stroke-width="1.6" fill="none"/>
+<text x="48" y="1184" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Legend: circle = provided interface (lollipop) · semicircle = required interface (socket) · vertical drops to PostgreSQL bus = Prisma data requirement</text>
+<text x="1952" y="1184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="400" fill="#B44A28" text-anchor="end">Composition: hybrid hierarchical + event-driven · Integration: mediated + loose coupling</text>
+</svg>
