@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
   title: LibTrack Report Management Service (C7)
-  version: 1.0.0
+  version: 1.1.0
   description: |
-    Role-restricted membership, circulation, and fine reports with CSV export for LibTrack v1.0.
-    Advanced filters and PDF/XLSX export are delivered through CR-002 in v1.1.
+    Role-restricted membership, circulation, and fine reports with filtered CSV, PDF, and XLSX export.
+    PDF/XLSX export fulfils the LibTrack report-management common feature; filters cover status and patron.
 servers:
   - url: http://localhost:3007
     description: Local development
@@ -110,10 +110,11 @@ paths:
   /api/reports/export:
     get:
       tags: [Reports]
-      summary: Export a report as CSV (LIBRARIAN or ADMIN)
+      summary: Export a report as CSV, PDF, or XLSX (LIBRARIAN or ADMIN)
       description: |
-        v1.0 supports CSV only. CR-002 extends this endpoint with date-range/tier/status
-        filters and PDF/XLSX formats.
+        Exports the overview, loan report, or fine report. CSV contains the full row detail;
+        PDF and XLSX provide formatted, paginated/tabular report files. Optional status and
+        patronId filters apply to the loans and fines reports.
       security:
         - bearerAuth: []
       parameters:
@@ -127,7 +128,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [csv]
+            enum: [csv, pdf, xlsx]
             default: csv
         - name: status
           in: query
@@ -140,13 +141,36 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: limit
+          in: query
+          description: Optional loan report row limit (CSV report)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          description: Optional loan report row offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         "200":
-          description: CSV report export
+          description: Report file export
           content:
             text/csv:
               schema:
                 type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
         "400":
           description: Invalid report/format/filter
         "401":
