@@ -10,14 +10,48 @@ import {
   type ReportOverview,
 } from '@libtrack/contracts';
 import { buildCsv } from './csv.util';
+import { buildPdfReport } from './pdf.util';
 import {
   toFineReportRow,
   toLoanReportRow,
   type ReportFineRecord,
   type ReportLoanRecord,
 } from './report.mapper';
+import { buildXlsxReport } from './xlsx.util';
 
 const ACTIVE_LOAN_STATUSES = ['CHECKED_OUT', 'RENEWED', 'OVERDUE'];
+const EXPORT_FORMATS = ['csv', 'pdf', 'xlsx'] as const;
+const REPORT_TYPES = ['overview', 'loans', 'fines'] as const;
+
+export type ReportExportFormat = (typeof EXPORT_FORMATS)[number];
+export type ReportType = (typeof REPORT_TYPES)[number];
+
+export interface ReportExportResult {
+  filename: string;
+  contentType: string;
+  data: Buffer | string;
+}
+
+interface TabularReport {
+  title: string;
+  sheetName: string;
+  columns: string[];
+  rows: unknown[][];
+  summary: string[];
+  csv: string;
+  generatedAt: string;
+}
+
+function dateOnly(value: string | null | undefined): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toISOString().slice(0, 10);
+}
+
+function etb(value: number): string {
+  return `${Number(value).toFixed(2)} ETB`;
+}
 
 @Injectable()
 export class ReportsService {
@@ -148,43 +182,101 @@ export class ReportsService {
     return fines.map((fine) => toFineReportRow(fine as ReportFineRecord));
   }
 
-  async exportCsv(options: {
+  async exportReport(options: {
     report?: string;
     format?: string;
     status?: string;
     patronId?: string;
     limit?: string;
     offset?: string;
-  }): Promise<string> {
+  }): Promise<ReportExportResult> {
     const format = (options.format ?? 'csv').toLowerCase();
-    if (format !== 'csv') {
-      throw new BadRequestException(
-        'Only CSV export is available in v1.0; PDF/XLSX will be added through CR-002',
-      );
+    if (!(EXPORT_FORMATS as readonly string[]).includes(format)) {
+      throw new BadRequestException('Invalid export format; expected csv, pdf, or xlsx');
     }
 
     const report = (options.report ?? 'overview').toLowerCase();
+    if (!(REPORT_TYPES as readonly string[]).includes(report)) {
+      throw new BadRequestException('Invalid report type; expected overview, loans, or fines');
+    }
 
+    const prepared = await this.prepareReport(report as ReportType, options);
+    const filename = `libtrack-${report}-report.${format}`;
+
+    if (format === 'csv') {
+      return {
+        filename,
+        contentType: 'text/csv; charset=utf-8',
+        data: prepared.csv,
+      };
+    }
+
+    if (format === 'pdf') {
+      return {
+        filename,
+        contentType: 'application/pdf',
+        data: buildPdfReport({
+          title: prepared.title,
+          subtitle: 'LibTrack Campus Library - synthetic data only',
+          generatedAt: prepared.generatedAt,
+          summary: prepared.summary,
+          columns: prepared.columns,
+          rows: prepared.rows,
+        }),
+      };
+    }
+
+    return {
+      filename,
+      contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      data: buildXlsxReport({
+        sheetName: prepared.sheetName,
+        columns: prepared.columns,
+        rows: prepared.rows,
+      }),
+    };
+  }
+
+  private async prepareReport(
+    report: ReportType,
+    options: { status?: string; patronId?: string; limit?: string; offset?: string },
+  ): Promise<TabularReport> {
     if (report === 'overview') {
       const overview = await this.getOverview();
-      return buildCsv(
-        ['Metric', 'Value'],
-        [
-          ['Generated At', overview.generatedAt],
-          ['Total Books', overview.totalBooks],
-          ['Total Copies', overview.totalCopies],
-          ['Available Copies', overview.availableCopies],
-          ['Checked Out/Reserved Copies', overview.checkedOutCopies],
-          ['Total Patrons', overview.totalPatrons],
-          ['Active Patrons', overview.activePatrons],
-          ['Suspended Patrons', overview.suspendedPatrons],
-          ['Active Loans', overview.activeLoans],
-          ['Overdue Loans', overview.overdueLoans],
-          ['Unpaid Fines', overview.unpaidFines],
-          ['Unpaid Fine Amount', overview.unpaidFineAmount],
-          ['Collected Fine Amount', overview.collectedFineAmount],
+      const csvRows: unknown[][] = [
+        ['Generated At', overview.generatedAt],
+        ['Total Books', overview.totalBooks],
+        ['Total Copies', overview.totalCopies],
+        ['Available Copies', overview.availableCopies],
+        ['Checked Out/Reserved Copies', overview.checkedOutCopies],
+        ['Total Patrons', overview.totalPatrons],
+        ['Active Patrons', overview.activePatrons],
+        ['Suspended Patrons', overview.suspendedPatrons],
+        ['Active Loans', overview.activeLoans],
+        ['Overdue Loans', overview.overdueLoans],
+        ['Unpaid Fines', overview.unpaidFines],
+        ['Unpaid Fine Amount', overview.unpaidFineAmount],
+        ['Collected Fine Amount', overview.collectedFineAmount],
+      ];
+      const displayRows = csvRows.map(([metric, value]) => {
+        if (typeof value === 'number' && String(metric).includes('Amount')) {
+          return [metric, etb(value)];
+        }
+        return [metric, value];
+      });
+      return {
+        title: 'LibTrack - Membership & Fee Overview',
+        sheetName: 'Overview',
+        columns: ['Metric', 'Value'],
+        rows: displayRows,
+        summary: [
+          `${overview.totalBooks} titles / ${overview.totalCopies} copies (${overview.availableCopies} available)`,
+          `${overview.activeLoans} active loans / ${overview.overdueLoans} overdue; ${overview.unpaidFines} pending fine(s)`,
+          `${etb(overview.unpaidFineAmount)} outstanding / ${etb(overview.collectedFineAmount)} collected`,
         ],
-      );
+        csv: buildCsv(['Metric', 'Value'], csvRows),
+        generatedAt: overview.generatedAt,
+      };
     }
 
     if (report === 'loans') {
@@ -194,7 +286,7 @@ export class ReportsService {
         limit: options.limit,
         offset: options.offset,
       });
-      return buildCsv(
+      const csv = buildCsv(
         [
           'Loan ID',
           'Status',
@@ -226,44 +318,88 @@ export class ReportsService {
           row.overdueDays,
         ]),
       );
-    }
-
-    if (report === 'fines') {
-      const rows = await this.getFineReport({
-        status: options.status,
-        patronId: options.patronId,
-      });
-      return buildCsv(
-        [
-          'Fine ID',
-          'Status',
-          'Patron ID',
-          'Patron Name',
-          'Patron Email',
-          'Loan ID',
-          'Amount',
-          'Reason',
-          'Assessed At',
-          'Paid At',
-          'Payment Reference',
-        ],
-        rows.map((row) => [
-          row.fineId,
-          row.status,
-          row.patronId,
+      const overdueCount = rows.filter(
+        (row) => row.status !== 'RETURNED' && row.overdueDays > 0,
+      ).length;
+      return {
+        title: 'LibTrack - Loan Report',
+        sheetName: 'Loans',
+        columns: ['Book', 'Barcode', 'Patron', 'Status', 'Borrowed', 'Due', 'Overdue Days'],
+        rows: rows.map((row) => [
+          row.bookTitle,
+          row.barcode,
           row.patronName,
-          row.patronEmail,
-          row.loanId,
-          row.amount,
-          row.reason,
-          row.assessedAt,
-          row.paidAt ?? '',
-          row.paymentReference ?? '',
+          row.status,
+          dateOnly(row.borrowedAt),
+          dateOnly(row.dueAt),
+          row.overdueDays,
         ]),
-      );
+        summary: [
+          `${rows.length} loan row(s)`,
+          `${overdueCount} active loan(s) overdue`,
+          options.status ? `Status filter: ${options.status.toUpperCase()}` : 'Status filter: all',
+        ],
+        csv,
+        generatedAt: new Date().toISOString(),
+      };
     }
 
-    throw new BadRequestException('Invalid report type; expected overview, loans, or fines');
+    const rows = await this.getFineReport({
+      status: options.status,
+      patronId: options.patronId,
+    });
+    const csv = buildCsv(
+      [
+        'Fine ID',
+        'Status',
+        'Patron ID',
+        'Patron Name',
+        'Patron Email',
+        'Loan ID',
+        'Amount',
+        'Reason',
+        'Assessed At',
+        'Paid At',
+        'Payment Reference',
+      ],
+      rows.map((row) => [
+        row.fineId,
+        row.status,
+        row.patronId,
+        row.patronName,
+        row.patronEmail,
+        row.loanId,
+        row.amount,
+        row.reason,
+        row.assessedAt,
+        row.paidAt ?? '',
+        row.paymentReference ?? '',
+      ]),
+    );
+    const outstanding = rows
+      .filter((row) => row.status === 'PENDING')
+      .reduce((sum, row) => sum + Number(row.amount), 0);
+    return {
+      title: 'LibTrack - Fine Report',
+      sheetName: 'Fines',
+      columns: ['Fine', 'Patron', 'Amount (ETB)', 'Reason', 'Status', 'Assessed', 'Payment Reference'],
+      rows: rows.map((row) => [
+        row.fineId.slice(-8),
+        row.patronName,
+        Number(row.amount),
+        row.reason,
+        row.status,
+        dateOnly(row.assessedAt),
+        row.paymentReference ?? '-',
+      ]),
+      summary: [
+        `${rows.length} fine row(s)`,
+        `${etb(outstanding)} pending across ${rows.filter((row) => row.status === 'PENDING').length} fine(s)`,
+        options.status ? `Status filter: ${options.status.toUpperCase()}` : 'Status filter: all',
+      ],
+      csv,
+      generatedAt: new Date().toISOString(),
+    };
   }
 
   private parseBoundedInteger(

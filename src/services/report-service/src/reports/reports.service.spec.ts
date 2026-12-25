@@ -152,20 +152,58 @@ describe('ReportsService', () => {
     prismaMock.fine.aggregate.mockResolvedValue({ _sum: { amount: null } });
     prismaMock.payment.aggregate.mockResolvedValue({ _sum: { amount: 0 } });
 
-    const csv = await service.exportCsv({ report: 'overview', format: 'csv' });
+    const result = await service.exportReport({ report: 'overview', format: 'csv' });
+    const csv = result.data as string;
 
+    expect(result.filename).toBe('libtrack-overview-report.csv');
+    expect(result.contentType).toContain('text/csv');
     expect(csv.startsWith('Metric,Value\n')).toBe(true);
     expect(csv).toContain('Total Books,1');
     expect(escapeCsvValue('a,"b"')).toBe('"a,""b"""');
     expect(buildCsv(['A', 'B'], [[1, 'line\nbreak']])).toBe('A,B\n1,"line\nbreak"\n');
   });
 
-  it('rejects non-CSV formats and unknown report types in v1.0', async () => {
-    await expect(service.exportCsv({ report: 'overview', format: 'pdf' })).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
-    await expect(service.exportCsv({ report: 'unknown', format: 'csv' })).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
+  it('exports overview PDF and XLSX reports with valid signatures', async () => {
+    const setupOverview = () => {
+      jest.clearAllMocks();
+      prismaMock.book.count.mockResolvedValue(1);
+      prismaMock.bookCopy.count
+        .mockResolvedValueOnce(2)
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(1);
+      prismaMock.patron.count
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(0);
+      prismaMock.loan.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
+      prismaMock.fine.count.mockResolvedValue(1);
+      prismaMock.fine.aggregate.mockResolvedValue({ _sum: { amount: 60 } });
+      prismaMock.payment.aggregate.mockResolvedValue({ _sum: { amount: 20 } });
+    };
+
+    setupOverview();
+    const pdf = await service.exportReport({ report: 'overview', format: 'pdf' });
+    expect(pdf.filename).toBe('libtrack-overview-report.pdf');
+    expect(pdf.contentType).toBe('application/pdf');
+    expect(Buffer.isBuffer(pdf.data)).toBe(true);
+    expect((pdf.data as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+    expect((pdf.data as Buffer).toString('latin1')).toContain('Membership & Fee Overview');
+
+    setupOverview();
+    const xlsx = await service.exportReport({ report: 'overview', format: 'xlsx' });
+    expect(xlsx.filename).toBe('libtrack-overview-report.xlsx');
+    expect(xlsx.contentType).toContain('spreadsheetml.sheet');
+    expect(Buffer.isBuffer(xlsx.data)).toBe(true);
+    expect((xlsx.data as Buffer).subarray(0, 2).toString()).toBe('PK');
+    expect((xlsx.data as Buffer).toString('latin1')).toContain('xl/worksheets/sheet1.xml');
+  });
+
+  it('rejects unknown formats and unknown report types', async () => {
+    await expect(
+      service.exportReport({ report: 'overview', format: 'docx' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.exportReport({ report: 'unknown', format: 'csv' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

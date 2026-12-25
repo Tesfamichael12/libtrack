@@ -30,7 +30,11 @@ export default function ReportsPage() {
   const [patronId, setPatronId] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [exporting, setExporting] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportReportType, setExportReportType] = useState<'overview' | 'loans' | 'fines'>(
+    'overview',
+  );
+  const [exportFormat, setExportFormat] = useState<'csv' | 'pdf' | 'xlsx'>('csv');
 
   async function loadReports() {
     if (!token || !staff) return;
@@ -72,15 +76,15 @@ export default function ReportsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, staff]);
 
-  async function exportCsv(report: 'overview' | 'loans' | 'fines') {
+  async function exportReport() {
     if (!token) return;
-    setExporting(report);
+    setExporting(true);
     setError('');
     try {
-      const params = new URLSearchParams({ report, format: 'csv' });
-      if (report === 'loans' && loanStatus) params.set('status', loanStatus);
-      if (report === 'fines' && fineStatus) params.set('status', fineStatus);
-      if (patronId.trim() && report !== 'overview') params.set('patronId', patronId.trim());
+      const params = new URLSearchParams({ report: exportReportType, format: exportFormat });
+      if (exportReportType === 'loans' && loanStatus) params.set('status', loanStatus);
+      if (exportReportType === 'fines' && fineStatus) params.set('status', fineStatus);
+      if (patronId.trim() && exportReportType !== 'overview') params.set('patronId', patronId.trim());
 
       const response = await fetch(`/api/reports/export?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -100,7 +104,7 @@ export default function ReportsPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `libtrack-${report}-report.csv`;
+      link.download = `libtrack-${exportReportType}-report.${exportFormat}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -108,7 +112,7 @@ export default function ReportsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to export report.');
     } finally {
-      setExporting('');
+      setExporting(false);
     }
   }
 
@@ -272,25 +276,58 @@ export default function ReportsPage() {
                 </div>
               </section>
 
-              <section className="flex flex-wrap items-center gap-3">
-                {(
-                  [
-                    ['overview', 'Export overview CSV'],
-                    ['loans', 'Export loans CSV'],
-                    ['fines', 'Export fines CSV'],
-                  ] as const
-                ).map(([report, label]) => (
+              <section className="flex flex-col gap-4 rounded-xl border border-quiet-border bg-warm-surface p-5 lg:flex-row lg:items-end lg:justify-between">
+                <div className="flex flex-wrap items-end gap-3">
+                  <div>
+                    <label
+                      className="mb-1.5 block font-label-mono text-label-mono text-quiet-ink"
+                      htmlFor="export-report"
+                    >
+                      Report
+                    </label>
+                    <select
+                      id="export-report"
+                      value={exportReportType}
+                      onChange={(event) =>
+                        setExportReportType(event.target.value as 'overview' | 'loans' | 'fines')
+                      }
+                      className="min-h-[44px] rounded-xl border border-strong-border bg-pure-surface px-3.5 py-2 font-body text-body text-library-ink focus:border-burnt-sienna focus:outline-none focus:ring-2 focus:ring-burnt-sienna/20"
+                    >
+                      <option value="overview">Overview</option>
+                      <option value="loans">Loans</option>
+                      <option value="fines">Fines</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      className="mb-1.5 block font-label-mono text-label-mono text-quiet-ink"
+                      htmlFor="export-format"
+                    >
+                      Format
+                    </label>
+                    <select
+                      id="export-format"
+                      value={exportFormat}
+                      onChange={(event) =>
+                        setExportFormat(event.target.value as 'csv' | 'pdf' | 'xlsx')
+                      }
+                      className="min-h-[44px] rounded-xl border border-strong-border bg-pure-surface px-3.5 py-2 font-body text-body text-library-ink focus:border-burnt-sienna focus:outline-none focus:ring-2 focus:ring-burnt-sienna/20"
+                    >
+                      <option value="csv">CSV</option>
+                      <option value="pdf">PDF</option>
+                      <option value="xlsx">XLSX</option>
+                    </select>
+                  </div>
                   <Button
-                    key={report}
                     variant="secondary"
-                    disabled={exporting === report}
-                    onClick={() => void exportCsv(report)}
+                    disabled={exporting}
+                    onClick={() => void exportReport()}
                   >
                     <Download className="h-4 w-4" strokeWidth={2} />
-                    {exporting === report ? 'Exporting…' : label}
+                    {exporting ? 'Preparing…' : `Download ${exportFormat.toUpperCase()}`}
                   </Button>
-                ))}
-                <span className="ml-auto inline-flex items-center gap-1.5 font-label-mono text-label-mono text-quiet-ink">
+                </div>
+                <span className="inline-flex items-center gap-1.5 font-label-mono text-label-mono text-quiet-ink">
                   <FileBarChart className="h-3.5 w-3.5" strokeWidth={1.8} />
                   {formatDateTime(overview.generatedAt)}
                 </span>

@@ -72,8 +72,9 @@ LibTrack digitizes the core workflows of a campus library:
 
 ### FR-7 Reports & export
 - Reports show loans, overdue items, fines collected, and catalog/patron summary.
-- Users can export CSV in v1.0.
-- CR-002 adds advanced filters + PDF/XLSX export.
+- Users can filter by patron/status and export CSV, PDF, and XLSX.
+- PDF/XLSX export was delivered for SCD report-management compliance; advanced date-range
+  filters and additional report dimensions remain CR-002 follow-up work.
 
 ### FR-8 Audit log & synthetic seed
 - Key actions (login, role change, loan, return, fine payment, CR actions) are audited.
@@ -99,10 +100,10 @@ LibTrack digitizes the core workflows of a campus library:
 
 | Common feature | Component | Status |
 |---|---|---|
-| Authentication & roles | `auth-service` (`src/services/auth-service`) | Planned v1.0 |
-| Notification component | `notification-service` | Planned v1.0 |
-| Report management component | `report-service` | Planned v1.0 |
-| Payment integration (sandbox/mock) | `fine-service` payment adapter | Planned v1.0 |
+| Authentication & roles | `auth-service` (`src/services/auth-service`) — Better Auth + JWT + RBAC + admin users | Implemented and UI-verified |
+| Notification component | `notification-service` — Redis Streams consumer, templates, in-app inbox + Mailpit mock email | Implemented and UI-verified |
+| Report management component | `report-service` — overview/loan/fine filters + CSV/PDF/XLSX export | Implemented and export-verified |
+| Payment integration (sandbox/mock) | `fine-service` — `MockPaymentGateway` payment adapter | Implemented and sandbox-verified |
 
 ---
 

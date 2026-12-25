@@ -2,12 +2,22 @@
 
 This folder anchors the SCD visual design and UML outputs.
 
-## Stitch source of truth
+## Figma front-end design tool (Section 3)
+
+- Figma project **Library Management System**: <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>
+- Team-supplied Figma reference assets: `logo.png` (recreated as code component
+  `src/apps/web/src/components/BrandLogo.tsx`, not used as a bitmap logo) and `books shelf .png`
+  (bundled as `src/apps/web/public/images/books-shelf.png` and used on the landing hero,
+  sign-in and registration shelf sections).
+- Figma is the listed front-end design tool; Stitch is used as an additional design tool for the
+  custom design system and screen generation.
+
+## Stitch additional design tool
 
 - Project: **LibTrack — Campus Library** (`projects/6467981195359269486`)
 - Stitch URL: <https://stitch.withgoogle.com/projects/6467981195359269486>
 - Design system: `assets/df9106b0614841568d8341bec4672070`
-- Design rationale and tokens: [`../../DESIGN.md`](../../DESIGN.md)
+- Design rationale, brand/shelf updates and tokens: [`../../DESIGN.md`](../../DESIGN.md)
 - All 15 high-fidelity screens are arranged on the Stitch canvas and use the custom design system (Reading Paper, Pine Night, Burnt Sienna, Epilogue, Geist, JetBrains Mono). No stock UI kit, gradient hero, purple/indigo palette, or centered generic landing page is used.
 
 ### Screen index
@@ -32,7 +42,9 @@ This folder anchors the SCD visual design and UML outputs.
 
 The implemented Next.js app in `src/apps/web` mirrors these designs, with small data-correctness fixes: seeded fine rate is **10.00 ETB/day**, patron active-loan limit is **3**, and returned loans are not counted as active overdue loans.
 
-## Pending exports
+## Deliverables in this folder
 
-- `UI_Mockups.pdf` — final PDF export of the Stitch screens and shared component library for the SCD report.
-- `UML_Component_Diagram` (`.png` / `.svg`) — ball-and-socket component diagram for C1–C7 + Web UI + PostgreSQL + Redis + Mailpit.
+- `UI_Mockups.pdf` — 17-page export: cover, design system overview, and all 15 Stitch screens.
+- `UML_Component_Diagram.png` / `UML_Component_Diagram.svg` — ball-and-socket component diagram for C1–C7 + Web UI + PostgreSQL + Redis + Mailpit (C3 catalog, C4 circulation to match the report).
+- `screenshots/` — live-app Playwright screenshots captured by `tests/e2e/ui_smoke.py` (landing, admin dashboard/catalog/reports, patron dashboard/fines).
+- Figma + Stitch references and the live implementation notes are documented in `DESIGN.md` and `docs/scd/SCD_Final_Report.md`.
