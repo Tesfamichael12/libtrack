@@ -12,14 +12,15 @@ This document evaluates the existing software components, libraries, and service
 
 LibTrack follows a **buy/reuse-and-compose** strategy:
 
-- We do **not** implement authentication cryptography, session persistence, password hashing, database migrations, HTTP routing, PDF/XLSX generation, or SMTP handling from scratch.
+- We do **not** implement authentication cryptography, session persistence, password hashing, database migrations, HTTP routing, or SMTP handling from scratch.
 - We reuse mature libraries/services and integrate them through **thin adapters/facades** so the business components depend on stable interfaces:
   - `auth-service` wraps **Better Auth** behind LibTrack's `/api/auth/*` contract and adds group-specific JWT/RBAC/audit logic.
   - `fine-service` wraps a deterministic mock payment provider behind a `PaymentGateway` adapter interface (sandbox only).
   - `notification-service` reuses **Mailpit** as a local SMTP capture service for safe demos.
-  - `report-service` uses **exceljs** and **pdfkit** for document generation.
-  - `catalog-service` uses **qrcode** for copy labels in CR-001.
+  - `report-service` formats CSV with an internal util and implements lightweight PDF 1.4 / OOXML XLSX writers inside `pdf.util.ts` / `xlsx.util.ts` (no additional runtime package needed).
+  - `catalog-service` will use **qrcode** for copy labels in CR-001 (planned; not part of the current deliverable).
 - All services are packaged in their own Docker image and communicate through REST/OpenAPI and Redis Streams/AsyncAPI.
+- The **Web UI** reuses Next.js/React/Tailwind CSS and a shared custom **Stitch** design system (reading-room palette, typography, components) instead of bespoke CSS per page.
 
 ---
 
@@ -35,8 +36,8 @@ LibTrack follows a **buy/reuse-and-compose** strategy:
 | **Redis 7 Streams** | Message service | `circulation-service`, `fine-service`, `notification-service`, `report-service` | Async events and consumer groups | Lightweight, fast, simple Docker Compose setup; supports consumer groups; enough for project scale; lower operational overhead than Kafka | RabbitMQ (heavier management UI/exchange config), Kafka (overkill for campus project scale) |
 | **Next.js (App Router) + React + Tailwind CSS** | Framework / UI library | `src/apps/web` | Web UI, dashboard, API gateway rewrites | Strong TypeScript, file routing, component model, SSR/CSR flexibility, easy Docker deployment; Tailwind enables consistent UI | Plain React + Vite (no built-in server rewrites), Angular (heavier for short timeline), server-rendered templates (less interactive) |
 | **Mailpit** | Reusable service | `notification-service` | Mock SMTP server + inbox UI for local demos | Zero risk of sending real email; easy Docker container; inspectable inbox UI; ideal for sandbox/testing | Real SMTP (unsafe/cost), Ethereal (external dependency), custom mock log only (less demonstrative) |
-| **`qrcode` (npm)** | Library | `catalog-service` (CR-001) | QR/barcode-style labels for book copies | Small, focused, widely used, pure Node/JS generation; no external service | External QR API (network dependency), custom QR encoder (risk/effort) |
-| **`exceljs` + `pdfkit`** | Libraries | `report-service` (CR-002) | XLSX and PDF report export | Pure Node; no external service; supports styled tables/headers; good for server-side export | LibreOffice headless (heavy/unreliable in container), CSV only (does not satisfy PDF/XLSX CR-002), Python reportlab (polyglot overhead) |
+| **`qrcode` (npm)** | Library | `catalog-service` (CR-001, planned) | QR/barcode-style labels for book copies | Small, focused, widely used, pure Node/JS generation; no external service | External QR API (network dependency), custom QR encoder (risk/effort) |
+| **Internal `pdf.util.ts` + `xlsx.util.ts`** | Local modules | `report-service` | PDF 1.4 and OOXML XLSX export for reports | Small deterministic implementation with zero extra runtime dependencies; validated by unit tests and opened with `pdftoppm`/LibreOffice; good for offline academic build | `exceljs`+`pdfkit` (evaluated; heavier install and slow network resolution in build environment), LibreOffice headless (heavy/unreliable in container), CSV only (does not satisfy PDF/XLSX common feature) |
 | **Docker + Docker Compose** | Tooling | Whole system | Independent packaging and reproducible local runtime | Required by SCD independent deployment; single command demo; isolates PostgreSQL/Redis/Mailpit/services | Kubernetes (too heavy for local demo), bare-metal scripts (less reproducible) |
 
 ---
@@ -106,18 +107,21 @@ NestJS AuthController → AuthService (wrapper)
 
 ## 4. Interface-contract reuse
 
-Contracts are documented centrally under `docs/contracts/`:
+Contracts are implemented and versioned centrally under `docs/contracts/`:
 
 - `openapi-auth.yaml` — auth & user administration
-- `openapi-patron.yaml` — patron service (planned)
-- `openapi-catalog.yaml` — catalog service (planned)
-- `openapi-circulation.yaml` — circulation service (planned)
-- `openapi-fine.yaml` — fine/payment service (planned)
-- `openapi-notification.yaml` — notification REST (planned)
-- `openapi-report.yaml` — report service (planned)
-- `asyncapi-events.yaml` — Redis Streams event contract (planned)
+- `openapi-patron.yaml` — patron service
+- `openapi-catalog.yaml` — catalog service (copy-label endpoint reserved for CR-001)
+- `openapi-circulation.yaml` — circulation service
+- `openapi-fine.yaml` — fine/payment service
+- `openapi-notification.yaml` — notification REST
+- `openapi-report.yaml` — report service (v1.1.0, CSV/PDF/XLSX export)
+- `asyncapi-events.yaml` — AsyncAPI 2.6 Redis Streams event contract (all 8 event names)
 
-Each service's Docker image, OpenAPI/AsyncAPI contract, and tests are versioned together in the monorepo to keep interfaces and implementations aligned.
+Each service's Docker image, OpenAPI/AsyncAPI contract, and tests are versioned together in the
+monorepo to keep interfaces and implementations aligned. `tests/integration/contract-validation.test.mjs`
+verifies contract presence, BFF rewrite coverage, security/error conventions, event coverage,
+and the PDF/XLSX export contract in CI via `pnpm test:integration`.
 
 ---
 
@@ -130,4 +134,9 @@ Each service's Docker image, OpenAPI/AsyncAPI contract, and tests are versioned 
 | Auth OpenAPI contract | `docs/contracts/openapi-auth.yaml` |
 | Prisma Better Auth schema | `src/database/prisma/schema.prisma` |
 | Auth unit tests | `src/services/auth-service/src/auth/**/*.spec.ts` |
+| Event contract + strict validation | `docs/contracts/asyncapi-events.yaml`, `tests/integration/contract-validation.test.mjs` |
+| Report exporters + tests | `src/services/report-service/src/reports/{pdf.util.ts,xlsx.util.ts,reports.service.spec.ts}` |
+| Stitch design system + screens | `DESIGN.md`, `docs/design/README.md`, `docs/design/UI_Mockups.pdf` |
+| UML component diagram | `docs/design/UML_Component_Diagram.png` / `.svg` |
+| Component READMEs & interfaces | `docs/architecture.md`, `src/services/*/README.md` |
 | Attribution map | `docs/scm/Commit_Attribution_Map.md` |
