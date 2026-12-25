@@ -163,7 +163,7 @@ Ledger of user accounts with role pill (ADMIN, LIBRARIAN, PATRON), active state,
 
 ## 10. Figma / Stitch Assets & Brand Implementation
 
-- **Figma project (Section 3 design tool):** <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>
+- **Figma project (Section 3 design tool):** <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>
 - **Google Stitch project (additional design tool):** `projects/6467981195359269486`, design system `assets/df9106b0614841568d8341bec4672070` (15 screens, `docs/design/UI_Mockups.pdf`).
 - **Logo:** the Figma/Stitch direction (dark tall spine, pine mid spine, tilted rust spine over a shelf rule + Epilogue wordmark) is implemented as code component `src/apps/web/src/components/BrandLogo.tsx` with dark/light tones for paper and Pine Night surfaces; reused consistently on the sidebar, landing, sign-in and registration pages with no bitmap logo.
 - **Shelf artwork:** the code-only `src/apps/web/src/components/BookshelfArt.tsx` component reuses the Create Account screen's book-spine composition and shelf rule; it is shared across the landing hero card, sign-in left panel, and registration right panel with no image assets.

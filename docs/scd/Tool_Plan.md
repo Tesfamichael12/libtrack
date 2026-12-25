@@ -13,7 +13,7 @@ AI-assisted design system/screen generation tool, **Playwright** for UI verifica
 | Tool | Section 3 area | Why chosen | Outputs / evidence |
 |---|---|---|---|
 | **GitHub** | Repositories + CI | One team repository; branch-per-feature and promotion workflow; pull requests; CI on every push; shared README and demo instructions | Repository `github.com/Tesfamichael12/libtrack`; 7 component histories; merged PRs; `.github/workflows/ci.yml`; `README.md`; `docs/scm/` branch/attribution records |
-| **Figma** | Front-end design | Shared design source and interactive prototype for the front-end flows and brand direction; lets the team maintain wireframes, high-fidelity pages, components and review links | Figma project **Library Management System**: <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>; its logo/shelf direction is implemented as code components (`BrandLogo`, `BookshelfArt`); design direction and component rules in `DESIGN.md` |
+| **Figma** | Front-end design | Shared design source and interactive prototype for the front-end flows and brand direction; lets the team maintain wireframes, high-fidelity pages, components and review links | Figma project **Library Management System**: <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>; its logo/shelf direction is implemented as code components (`BrandLogo`, `BookshelfArt`); design direction and component rules in `DESIGN.md` |
 | **Google Stitch** | Additional AI-assisted design tool | Generated a bespoke LibTrack design system and 15 complete high-fidelity screen states from the team's brief; used alongside Figma for exploration and final screen composition | Stitch project **LibTrack — Campus Library** (`projects/6467981195359269486`), design system `assets/df9106b0614841568d8341bec4672070`; 15 screens indexed in `docs/design/README.md`; exported 17-page `docs/design/UI_Mockups.pdf` |
 | **Playwright + Chrome** | Additional verification tool | Executable UI smoke test in a real browser: login, role routes, sticky shell under scroll, catalog search, eligibility, PDF/XLSX downloads, patron routes, and screenshots | `tests/e2e/ui_smoke.py`; screenshots under `docs/design/screenshots/`; executed during finalization against the live stack |
 | **GitHub Actions** | CI automation | Quality gate for every push/PR; installs with frozen lockfile, generates Prisma client, runs typecheck, service + web + cross-component event tests, contract tests, and build; provides a Redis service for the event-flow test | `.github/workflows/ci.yml` (with Redis service container and `pnpm test:integration`) |
@@ -23,7 +23,7 @@ AI-assisted design system/screen generation tool, **Playwright** for UI verifica
 ## How Figma and Stitch are used together
 
 - **Figma** is the listed front-end design tool: the team's interactive design file is
-  <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>.
+  <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>.
   The logo and shelf direction informed the shared code-only components: `BrandLogo.tsx`
   (three book spines over a shelf rule + wordmark, dark/light tones) and `BookshelfArt.tsx`
   (the two-row spine composition from the Create Account screen), reused on the landing,
@@ -37,7 +37,7 @@ AI-assisted design system/screen generation tool, **Playwright** for UI verifica
 
 | Artifact | Path |
 |---|---|
-| Figma interactive design/project | <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1> |
+| Figma interactive design/project | <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1> |
 | Stitch screen index + project URL | `docs/design/README.md` |
 | Design tokens, logo/shelf references and page recaps | `DESIGN.md` |
 | Mockup evidence PDF (17 pages) | `docs/design/UI_Mockups.pdf` |
