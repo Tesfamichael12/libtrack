@@ -467,7 +467,8 @@ export default function FinesPage() {
             </div>
           </div>
           <p className="mt-4 border-t border-quiet-border pt-4 font-body text-sm text-quiet-ink">
-            No card details are collected; settlements are deterministic mock records.
+            No card details are collected; settlements use the configured sandbox provider (mock
+            default or Stripe test mode). No real money moves.
           </p>
         </div>
       </section>
