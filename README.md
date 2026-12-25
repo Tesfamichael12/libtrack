@@ -31,7 +31,7 @@ Next.js web app (apps/web, port 3000)
 - **Testing/CI:** Jest + Vitest + Node contract tests + GitHub Actions
 - **Reports:** filtered overview/loans/fines + CSV, PDF and XLSX export
 - **Design deliverables:** Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1), `DESIGN.md`, 15 Stitch screens, `docs/design/UI_Mockups.pdf`, `docs/design/UML_Component_Diagram.png`, shared code components `BrandLogo` and `BookshelfArt` (code-only logo/shelf artwork used consistently across landing, sign-in and registration)
-- **Payments:** deterministic `MockPaymentGateway` sandbox now; `PaymentGateway` interface is ready for a planned Stripe **test-mode** adapter (no real keys/charges in this baseline)
+- **Payments:** deterministic `MockPaymentGateway` (default) plus opt-in **Stripe test-mode** `StripePaymentGateway` behind the same `PaymentGateway` interface (`PAYMENT_PROVIDER=stripe`, `PAYMENT_SANDBOX=true`, `sk_test_...` key only; live keys refused; no real charges)
 - **Packaging:** one Dockerfile per service/web + `docker-compose.yml` + Mailpit mock inbox
 
 ## Services
@@ -143,4 +143,4 @@ pnpm --filter @libtrack/web start
 
 ## Synthetic data policy
 
-All seeded names, emails, member records, book titles, and transaction data are synthetic. No real personal data or real payment credentials are used. Payment integration is a local sandbox/mock adapter only; Mailpit captures mock emails and sends no real mail. A Stripe test-mode adapter is the planned next payment integration (no real charges).
+All seeded names, emails, member records, book titles, and transaction data are synthetic. No real personal data or real payment credentials are used. Payment integration defaults to the deterministic `MockPaymentGateway`; an opt-in `StripePaymentGateway` runs in **Stripe test mode only** (requires `PAYMENT_SANDBOX=true` and `sk_test_...`; live keys are refused, so no real money can move). Mailpit captures mock emails and sends no real mail.

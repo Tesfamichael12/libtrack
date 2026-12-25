@@ -57,8 +57,9 @@ standard contracts, reuse of proven libraries, independent packaging, and automa
 | Design outputs | Google Stitch project with 15 screens + shared design system; `docs/design/UI_Mockups.pdf`; `DESIGN.md` |
 | Testing | Jest unit tests for services, Vitest/Testing Library for web, Node contract tests, Playwright smoke verification |
 
-**Out of scope / synthetic-only boundaries:** real payments (mock provider only), real outbound
-email (Mailpit captures SMTP), production identity federation, and real personal data. QR/barcode
+**Out of scope / synthetic-only boundaries:** real payments (sandbox only: deterministic mock by
+default plus an opt-in Stripe test-mode adapter that refuses live keys and never moves real money),
+real outbound email (Mailpit captures SMTP), production identity federation, and real personal data. QR/barcode
 labels (CR-001) and the scheduled grace-period/reminder producer (CR-003) are intentionally
 left for the change-request phase.
 
@@ -172,12 +173,16 @@ Shared cross-cutting code lives in `src/packages/contracts` (types and event nam
 conventions). The database package `src/database` owns the Prisma schema and seed.
 
 **Payment adapter boundary:** `fine-service` is explicitly named the **Fine & Payment Adapter**
-component and owns the reusable `PaymentGateway` interface (`payment-gateway.interface.ts`) with
-the sandbox `MockPaymentGateway` implementation (`mock-payment.gateway.ts`). The provider is
-injected through the `PAYMENT_GATEWAY` Nest token, so a **Stripe test-mode** adapter can replace
-or augment the mock provider behind the same `/api/payments/*` contract and events. Stripe is not
-yet integrated in this SCD baseline; it is the planned payment integration provider for the next
-iteration (test mode only, no real charges/keys).
+component and owns the reusable `PaymentGateway` interface (`payment-gateway.interface.ts`). Two
+providers implement it behind the injected `PAYMENT_GATEWAY` token:
+- `MockPaymentGateway` (`mock-payment.gateway.ts`, default): deterministic offline sandbox.
+- `StripePaymentGateway` (`stripe-payment.gateway.ts`, opt-in with `PAYMENT_PROVIDER=stripe`):
+  **Stripe test-mode** adapter calling Stripe's REST API for test PaymentIntents and confirming
+  with a Stripe test payment method (`pm_card_visa` by default). It requires
+  `PAYMENT_SANDBOX=true` and a test secret key (`sk_test_...`); live keys (`sk_live_...`) and
+  non-sandbox mode are rejected before any network call. No real charges, card details, or live
+  credentials are used. Unit tests mock `fetch` to verify request shape, status mapping and
+  live-key refusal; the default deployment remains `mock` so the demo works offline.
 
 ### 3.3 Interface contracts
 
@@ -288,20 +293,23 @@ schemes, and report export formats.
 
 ### 4.4 Payment adapter (`fine-service`)
 
-- **Adapter:** deterministic `MockPaymentGateway` behind a `PaymentGateway` interface; fine
-  calculation uses `FINE_DAILY_RATE` (default **10.00 ETB/day**); seeded 6-day overdue fine =
-  60.00 ETB.
-- **Flow:** `POST /api/payments/initiate` creates a pending payment with a reference;
-  `POST /api/payments/:reference/confirm` confirms it, marks the fine `PAID`, and publishes
-  `fine.paid`; notifications generate the receipt. No card details are collected, and no real
-  funds move.
+- **Adapters:** `MockPaymentGateway` (default deterministic offline sandbox) and opt-in
+  `StripePaymentGateway` (**Stripe test mode only**; `PAYMENT_PROVIDER=stripe`,
+  `PAYMENT_SANDBOX=true`, `sk_test_...`; live keys refused) behind the `PaymentGateway`
+  interface. Fine calculation uses `FINE_DAILY_RATE` (default **10.00 ETB/day**); seeded 6-day
+  overdue fine = 60.00 ETB.
+- **Flow:** `POST /api/payments/initiate` creates a pending payment (mock) or Stripe test
+  PaymentIntent; `POST /api/payments/:reference/confirm` confirms via mock or Stripe test payment
+  method, marks the fine `PAID`, and publishes `fine.paid`; notifications generate the receipt.
+  No card details are collected and no real funds move.
 - **UI:** staff fines page supports assessment, waiver, and sandbox payment; patron fines page
   shows the patron's own fines and a sandbox pay action with payment history.
-- **Stripe readiness (planned):** the `PaymentGateway` abstraction is provider-neutral; the next
-  payment-integration iteration will add a Stripe **test-mode** adapter (PaymentIntent/tokens
-  replaced by test keys, webhook verification, deterministic test cards), while retaining
-  `MockPaymentGateway` as the offline fallback. No Stripe secret keys or real charges are used in
-  this submission.
+- **Stripe test-mode integration:** implemented behind the same `/api/payments/*` contract,
+  `PaymentProfile.provider`, and `fine.paid` event. `STRIPE_CURRENCY` defaults to `usd` with
+  synthetic test amounts; `STRIPE_TEST_PAYMENT_METHOD` defaults to `pm_card_visa`. The adapter
+  uses Stripe REST API via Node `fetch` (no SDK dependency) and refuses live keys or
+  `PAYMENT_SANDBOX` not set to `true`; no real Stripe secret keys or charges are part of the
+  submission.
 
 ---
 
@@ -335,7 +343,7 @@ schemes, and report export formats.
 
 | Layer | Tool / command | Coverage / result at finalization |
 |---|---|---|
-| Services | Jest (`pnpm --filter @libtrack/<service> test`) | Auth, patron, catalog, circulation, fine/payment, notification templates, report service; report service: 2 suites / 8 tests passed after PDF/XLSX work. Fine-service: 3 suites / 11 tests passed, including real Redis Streams `fines.event-flow.spec.ts`. |
+| Services | Jest (`pnpm --filter @libtrack/<service> test`) | Auth, patron, catalog, circulation, fine/payment, notification templates, report service; report service: 2 suites / 8 tests passed after PDF/XLSX work. Fine-service: 4 suites / 16 tests passed, including Stripe test-mode adapter tests and real Redis Streams `fines.event-flow.spec.ts`. |
 | Web | Vitest + Testing Library (`pnpm --filter @libtrack/web test`) | 3 files / 6 tests passed: API client, formatting/status tones, StatusBadge; web typecheck and production build passed |
 | Contract/integration | `pnpm test:integration` (Node test runner) + fine-service Jest event-flow | 5 contract tests passed: OpenAPI presence/structure, BFF rewrite coverage, security/errors, AsyncAPI event coverage, CSV/PDF/XLSX report contract. Cross-component test: `circulation-service` publishes `loan.returned` through the shared `EventsService` to Redis; real `FinesEventConsumer` consumes and invokes `assessFine` (Redis DB 15 isolated). CI provides a Redis service container. |
 | End-to-end smoke | `tests/e2e/ui_smoke.py` (Playwright + Chrome) against live local stack | Public pages; admin + patron login; all routes; sticky sidebar/top bar under scroll; catalog search; eligibility; PDF + XLSX downloads verified; patron routes; zero console/page errors; screenshots in `docs/design/screenshots/` |
@@ -406,9 +414,10 @@ schemes, and report export formats.
 4. **Deployment:** the academic runtime uses one PostgreSQL database with service-owned tables;
    a production deployment could split databases or add an API gateway, observability stack, and
    secrets manager.
-5. **Email/payment:** Mailpit and `MockPaymentGateway` are deliberately sandbox-only. The
-   `PaymentGateway` interface is ready for a **Stripe test-mode** adapter as the next payment
-   integration iteration (webhooks + test keys only; no real charges).
+5. **Email/payment:** Mailpit and the payment adapters are deliberately sandbox-only.
+   `MockPaymentGateway` is the default; `StripePaymentGateway` implements **Stripe test mode**
+   (`PAYMENT_PROVIDER=stripe`, `PAYMENT_SANDBOX=true`, `sk_test_...`) and refuses live keys, so no
+   real charges can occur. Stripe webhook handling is not required for the test-mode flow.
 
 ---
 

@@ -15,7 +15,7 @@ LibTrack follows a **buy/reuse-and-compose** strategy:
 - We do **not** implement authentication cryptography, session persistence, password hashing, database migrations, HTTP routing, or SMTP handling from scratch.
 - We reuse mature libraries/services and integrate them through **thin adapters/facades** so the business components depend on stable interfaces:
   - `auth-service` wraps **Better Auth** behind LibTrack's `/api/auth/*` contract and adds group-specific JWT/RBAC/audit logic.
-  - `fine-service` wraps a deterministic mock payment provider behind a `PaymentGateway` adapter interface (sandbox only).
+  - `fine-service` wraps a deterministic mock payment provider behind a `PaymentGateway` adapter interface (sandbox only), with an opt-in `StripePaymentGateway` integration using **Stripe test mode** (REST API test PaymentIntents, `sk_test_...` only, live keys refused).
   - `notification-service` reuses **Mailpit** as a local SMTP capture service for safe demos.
   - `report-service` formats CSV with an internal util and implements lightweight PDF 1.4 / OOXML XLSX writers inside `pdf.util.ts` / `xlsx.util.ts` (no additional runtime package needed).
   - `catalog-service` will use **qrcode** for copy labels in CR-001 (planned; not part of the current deliverable).

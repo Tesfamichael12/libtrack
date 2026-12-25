@@ -35,8 +35,14 @@ Contract: [`docs/contracts/openapi-fine.yaml`](../../../docs/contracts/openapi-f
 ## Payment adapter
 
 - Interface: `PaymentGateway` (`src/fines/payment-gateway.interface.ts`)
-- Default provider: `MockPaymentGateway` (`provider = mock`)
-- No real payment network, credentials, or real money are used.
+- Default provider: `MockPaymentGateway` (`provider = mock`) — deterministic, offline, no network
+- Optional provider: **`StripePaymentGateway`** (`provider = stripe`) — **Stripe test mode only**, selected with `PAYMENT_PROVIDER=stripe`
+  - Requires `PAYMENT_SANDBOX=true` and a test secret key beginning `sk_test_...` in `STRIPE_SECRET_KEY`
+  - Refuses live keys (`sk_live_...`) and non-sandbox mode, so real money can never move
+  - Creates a Stripe test PaymentIntent on `initiate` and confirms with the Stripe test payment method (`pm_card_visa` by default)
+  - Uses Stripe REST API via Node `fetch`; no additional SDK dependency
+  - `STRIPE_CURRENCY` defaults to `usd` (test-mode synthetic amounts 1:1 from fine amount × 100 smallest units); `STRIPE_TEST_PAYMENT_METHOD` defaults to `pm_card_visa`
+- Both providers sit behind the same `/api/payments/*` contract, `PaymentProfile.provider`, and `fine.paid` event. No real charges, card details, or real credentials are used.
 
 ## Events
 
@@ -45,7 +51,7 @@ Contract: [`docs/contracts/openapi-fine.yaml`](../../../docs/contracts/openapi-f
 
 ## Environment variables
 
-`FINE_DAILY_RATE` (default `10`), `PAYMENT_PROVIDER` (default `mock`), `DATABASE_URL`, `REDIS_URL`.
+`FINE_DAILY_RATE` (default `10`), `PAYMENT_PROVIDER` (`mock` default, or `stripe`), `PAYMENT_SANDBOX` (`true`), `STRIPE_SECRET_KEY` (test key only, optional), `STRIPE_CURRENCY` (default `usd`), `STRIPE_TEST_PAYMENT_METHOD` (default `pm_card_visa`), `DATABASE_URL`, `REDIS_URL`.
 
 ## Commands
 

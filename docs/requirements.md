@@ -103,7 +103,7 @@ LibTrack digitizes the core workflows of a campus library:
 | Authentication & roles | `auth-service` (`src/services/auth-service`) — Better Auth + JWT + RBAC + admin users | Implemented and UI-verified |
 | Notification component | `notification-service` — Redis Streams consumer, templates, in-app inbox + Mailpit mock email | Implemented and UI-verified |
 | Report management component | `report-service` — overview/loan/fine filters + CSV/PDF/XLSX export | Implemented and export-verified |
-| Payment integration (sandbox/mock) | `fine-service` — `MockPaymentGateway` payment adapter | Implemented and sandbox-verified |
+| Payment integration (sandbox/mock) | `fine-service` — `MockPaymentGateway` default + opt-in `StripePaymentGateway` (Stripe test mode only, live keys refused) | Implemented and sandbox-verified |
 
 ---
 
