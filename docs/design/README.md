@@ -4,7 +4,7 @@ This folder anchors the SCD visual design and UML outputs.
 
 ## Figma front-end design tool (Section 3)
 
-- Figma project **Library Management System**: <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>
+- Figma project **Library Management System**: <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>
 - Team design direction and brand references are implemented as code-only components:
   `src/apps/web/src/components/BrandLogo.tsx` (logo recreated in code, dark/light tones) and
   `src/apps/web/src/components/BookshelfArt.tsx` (book-shelf composition taken from the Create

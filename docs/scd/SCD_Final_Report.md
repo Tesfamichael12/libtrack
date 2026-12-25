@@ -4,7 +4,8 @@
 **Team:** Group 7 Code Worriors — 7 members (instructor-approved team size)  
 **Course:** Software Component Design (SWEG5107), 5th Year Software Engineering  
 **Institution:** Addis Ababa Science and Technology University, Department of Software Engineering  
-**Date:** December 2026
+**Date:** December 2026  
+**Deadline status:** Instructor-approved deadline extension confirmed.
 
 ---
 
@@ -87,7 +88,7 @@ repositories/CI and **Figma** for front-end design. **Google Stitch** was used a
 AI-assisted design tool for the custom design system and full screen set; Playwright and
 Docker/pnpm support UI verification and reproducible delivery.
 
-**Figma project:** [Library Management System — interactive design file](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1)
+**Figma project:** [Library Management System — interactive design file](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1)
 
 | Tool | Area | Why chosen | Outputs in this repository |
 |---|---|---|---|
@@ -350,7 +351,7 @@ schemes, and report export formats.
   Epilogue headlines, Geist body/UI, JetBrains Mono folio labels; 8px radius; asymmetric
   splits/bento grids; fine rules instead of heavy shadows.
 - **Figma design source:** the team's interactive Figma project is
-  <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>;
+  <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>;
   its brand direction (logo and shelves) is implemented with code-only shared components
   `BrandLogo.tsx` and `BookshelfArt.tsx` reused across landing, login and register.
 - **Stitch outputs:** 15 screens — Landing, Sign in, Create account, Admin Dashboard, Patron
@@ -426,7 +427,7 @@ Full citation details and the AI/automation usage log are maintained in
 10. Tailwind CSS v4 documentation — <https://tailwindcss.com/docs>
 11. Mailpit documentation — <https://mailpit.axllent.org/docs/>
 12. Google Stitch — <https://stitch.withgoogle.com/>
-13. Figma project (Library Management System) — <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=0-1&t=obAw6zy1UDcKlKQQ-1>
+13. Figma project (Library Management System) — <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>
 14. Stripe test-mode payments documentation — <https://docs.stripe.com/testing>
 15. Docker Compose documentation — <https://docs.docker.com/compose/>
 16. Lucide icons — <https://lucide.dev/icons/>
