@@ -8,13 +8,14 @@ NestJS + TypeScript + Prisma service implementing LibTrack's core library circul
 
 - Borrow an available copy for an eligible patron
   - Calls `patron-service` `GET /api/patrons/:id/eligibility`
-  - Calls `catalog-service` `GET /api/book-copies/:id` and `PATCH /api/book-copies/:id`
+  - Calls `catalog-service` `GET /api/book-copies/:id` and atomic claim `PATCH /api/book-copies/:id` with `expectedStatus: AVAILABLE` (compare-and-set; concurrent claim loser gets 409)
   - Creates `Loan`, audits, publishes `loan.created`
-  - Compensates by deleting the loan if catalog status update fails
+  - Compensates by deleting the loan if the atomic catalog claim fails
 - Return a loan
-  - Marks `Loan` returned, restores copy status to `AVAILABLE`
+  - Atomic status transition (`updateMany` where status != RETURNED) rejects concurrent duplicate returns with 409
+  - Restores copy status to `AVAILABLE`
   - Computes overdue days; publishes `loan.returned` (including overdue days/contact)
-- Renew an active loan (max renewals configurable; overdue loans rejected)
+- Renew an active loan atomically (optimistic check on `renewalCount` + `dueAt`; max renewals configurable; overdue loans rejected)
 - Reserve/hold a book with queue position
   - PATRON reserves for self via `patron-service /api/patrons/me`; staff may specify `patronId`
 - Mark reservation `READY` (3-day pickup window) or `CANCELLED`
@@ -27,6 +28,7 @@ NestJS + TypeScript + Prisma service implementing LibTrack's core library circul
 | GET | `/health` | Public |
 | GET | `/api/loans` | LIBRARIAN, ADMIN |
 | POST | `/api/loans` | LIBRARIAN, ADMIN |
+| GET | `/api/loans/patron/:patronId/active-count` | LIBRARIAN, ADMIN |
 | GET | `/api/loans/:id` | LIBRARIAN, ADMIN |
 | POST | `/api/loans/:id/return` | LIBRARIAN, ADMIN |
 | POST | `/api/loans/:id/renew` | LIBRARIAN, ADMIN |

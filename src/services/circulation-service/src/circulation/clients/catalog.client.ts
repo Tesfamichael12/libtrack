@@ -26,13 +26,14 @@ export class CatalogClient {
     copyId: string,
     status: CopyStatus,
     authorization?: string,
+    expectedStatus?: CopyStatus,
   ): Promise<BookCopyProfile> {
     return serviceRequest<BookCopyProfile>(
       `${this.baseUrl}/api/book-copies/${encodeURIComponent(copyId)}`,
       {
         method: 'PATCH',
         authorization,
-        body: { status },
+        body: expectedStatus === undefined ? { status } : { status, expectedStatus },
       },
     );
   }

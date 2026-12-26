@@ -239,14 +239,31 @@ export class CatalogService {
       throw new NotFoundException('Book copy not found');
     }
 
-    const updated = await prisma.bookCopy.update({
-      where: { id },
-      data: {
-        shelfCode: dto.shelfCode !== undefined ? dto.shelfCode.trim() || null : undefined,
-        status: dto.status as any,
-        condition: dto.condition !== undefined ? dto.condition.trim() || null : undefined,
-      },
-    });
+    const updateData = {
+      shelfCode: dto.shelfCode !== undefined ? dto.shelfCode.trim() || null : undefined,
+      status: dto.status as any,
+      condition: dto.condition !== undefined ? dto.condition.trim() || null : undefined,
+    };
+
+    let updated;
+    if (dto.expectedStatus !== undefined) {
+      const claimed = await prisma.bookCopy.updateMany({
+        where: { id, status: dto.expectedStatus as any },
+        data: updateData,
+      });
+      if (claimed.count !== 1) {
+        throw new ConflictException(
+          `Book copy status changed; expected ${dto.expectedStatus}`,
+        );
+      }
+      const refreshed = await prisma.bookCopy.findUnique({ where: { id } });
+      if (!refreshed) {
+        throw new NotFoundException('Book copy not found');
+      }
+      updated = refreshed;
+    } else {
+      updated = await prisma.bookCopy.update({ where: { id }, data: updateData });
+    }
 
     await this.auditService.record({
       actorId: actor?.id ?? null,
