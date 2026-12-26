@@ -129,6 +129,22 @@ importers:
         specifier: ^5.9.2
         version: 5.9.3
 
+  src/packages/payment-adapter:
+    dependencies:
+      '@libtrack/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@nestjs/common':
+        specifier: 11.2.15
+        version: 11.2.15(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.8
+        version: 22.20.8
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   src/services/auth-service:
     dependencies:
       '@libtrack/contracts':
@@ -323,6 +339,9 @@ importers:
       '@libtrack/database':
         specifier: workspace:*
         version: link:../../database
+      '@libtrack/payment-adapter':
+        specifier: workspace:*
+        version: link:../../packages/payment-adapter
       '@libtrack/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
