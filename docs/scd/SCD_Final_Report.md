@@ -89,12 +89,12 @@ repositories/CI and **Figma** for front-end design. **Google Stitch** was used a
 AI-assisted design tool for the custom design system and full screen set; Playwright and
 Docker/pnpm support UI verification and reproducible delivery.
 
-**Figma project:** [Library Management System — interactive design file](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1)
+**Figma project (complete, public view link):** [Library Management System — interactive design file](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1) — contains wireframes, high-fidelity role screens, component library/UI kit and clickable prototype; sharing is set to anyone with the link can view. Export/screenshot evidence is stored in `docs/design/figma/`.
 
 | Tool | Area | Why chosen | Outputs in this repository |
 |---|---|---|---|
 | **GitHub** | Repositories, collaboration, CI | Single remote for the team; branch-per-feature and PR review workflow; Actions run typecheck, unit tests, cross-component event test, contract tests, and build on every push; README documents setup and demo | `github.com/Tesfamichael12/libtrack`; feature/component branches; merged PRs; `.github/workflows/ci.yml`; README; commit history per component owner |
-| **Figma** | Front-end design | Listed design tool; team design source/prototype and brand direction; live link above used for design pages, shelf/storefront composition, logo direction and review | Figma project link; logo/shelf direction implemented as code-only shared components `BrandLogo.tsx` and `BookshelfArt.tsx` reused on landing/login/register; Figma reference recorded in `docs/design/README.md` |
+| **Figma** | Front-end design | Listed design tool; completed team design source/prototype for wireframes, hi-fi screens, component library and brand direction | **Complete public Figma file** (link above) with wireframes, high-fidelity screens, reusable component library and clickable prototype flow; exported evidence in `docs/design/figma/` (11 wireframes, component-library sheet, prototype flow map, access notes); logo/shelf direction implemented as code-only shared components `BrandLogo.tsx` and `BookshelfArt.tsx` reused on landing/login/register |
 | **Google Stitch** | Additional design tool (supporting) | Generated a bespoke design system and 15 complete high-fidelity screen states from the team's brief; used alongside Figma for screen generation/export | Stitch project `6467981195359269486` (**LibTrack — Campus Library**); design system `assets/df9106b0614841568d8341bec4672070`; **15 high-fidelity screens**; exported `docs/design/UI_Mockups.pdf`; `DESIGN.md` |
 | **Playwright + Chrome** | UI verification | Executable browser smoke test: role login, navigation, sticky shell under scroll, catalog filtering, eligibility, report downloads, patron routes, screenshots | `tests/e2e/ui_smoke.py`; screenshots in `docs/design/screenshots/`; executed during finalization against the live stack |
 | **GitHub Actions** | CI | Quality gate for every delivery branch; runs install, Prisma generate, typecheck, service + web tests (with Redis service for event-flow test), contract tests, and build | `.github/workflows/ci.yml` |
@@ -102,13 +102,17 @@ Docker/pnpm support UI verification and reproducible delivery.
 | **pnpm workspaces + Turborepo** | Monorepo build | Shared dependencies, workspace links, cached typecheck/test/build orchestration | `pnpm-workspace.yaml`, `turbo.json`, `pnpm-lock.yaml` |
 | **Prisma / PostgreSQL** | Data | Typed data access, migrations, seed, relational integrity | `src/database/prisma/schema.prisma`, migration, `seed.ts` |
 
-**Design-tool note:** Figma is the listed front-end design tool and source of the team's
-interactive design file and brand direction; its logo/shelf direction is implemented as code-only
-shared components (`BrandLogo.tsx` and `BookshelfArt.tsx`, the latter reused from the Create
-Account screen) and applied consistently to the landing, login and register screens with no
-bitmap image assets. Stitch complements Figma by generating the 15-screen high-fidelity set and
-the custom reading-room design system, exported to `docs/design/UI_Mockups.pdf`. Both sources are
-indexed in [`docs/design/README.md`](../design/README.md). A standalone summary is available in
+**Design-tool note:** Figma is the listed front-end design tool and the team's completed,
+publicly viewable design/prototype file: wireframes, high-fidelity role screens, component
+library/UI kit and clickable prototype are in the Figma project linked above (sharing: anyone
+with the link can view). Its logo/shelf direction is implemented as code-only shared components
+(`BrandLogo.tsx` and `BookshelfArt.tsx`, the latter reused from the Create Account screen) and
+applied consistently to the landing, login and register screens with no bitmap image assets.
+Stitch complements Figma by generating the 15-screen high-fidelity set and the custom
+reading-room design system, exported to `docs/design/UI_Mockups.pdf`; the exported Figma/Stitch
+handoff evidence (11 wireframes, component-library sheet, prototype flow map) is indexed in
+[`docs/design/figma/README.md`](../design/figma/README.md) and
+[`docs/design/README.md`](../design/README.md). A standalone summary is available in
 [`Tool_Plan.md`](Tool_Plan.md), and the presentation/demo runbook is in
 [`Presentation_and_Demo_Script.md`](Presentation_and_Demo_Script.md).
 
@@ -124,12 +128,19 @@ as UI composition layer and BFF, forwarding `/api/*` calls to seven services via
 flow as domain events over Redis Streams. All services share one PostgreSQL database for the
 academic deployment while retaining clear table ownership and bounded contexts.
 
-**Shared-database boundary note:** For this academic deployment, all services use PostgreSQL as a
-shared physical database with service-owned tables. `patron-service` reads loan/fine aggregates for
-eligibility and `report-service` reads operational tables for reports as a documented read-model
-shortcut; all writes and cross-service commands remain mediated through REST or Redis events. A
-production split would move these reads behind service APIs/materialized read models without
-changing the published interfaces.
+**Shared-database boundary note:** All services use one PostgreSQL instance in this academic
+deployment for reproducible packaging, but each service owns its tables and **no service reads
+another service's operational tables**. `patron-service` eligibility calls published REST
+interfaces: auth user summary (`/api/users/:id/summary`), circulation active-loan count
+(`/api/loans/patron/:patronId/active-count`) and fine pending-count
+(`/api/fines/patron/:patronId/pending-count`). `circulation-service` calls patron/catalog REST
+endpoints; `fine-service` calls patron REST endpoints; `notification-service` resolves the
+authenticated patron via patron REST and uses event payload recipient fields (no `patrons` table
+read). `report-service` reads only report-owned read-model views (`report_overview`, `report_loans`, `report_fines`) created in migration
+`20261228000000_report_read_models`. Writes/commands remain mediated through REST and Redis
+events; a production split can assign separate databases without changing interface contracts.
+Database-level concurrency guards (`20261228000100_concurrency_guards`) plus optimistic
+compare-and-set updates protect borrow/return/renew/reserve/payment invariants.
 
 The complete UML component diagram in ball-and-socket notation is available at
 [`docs/design/UML_Component_Diagram.png`](../design/UML_Component_Diagram.png) (vector source:
@@ -157,12 +168,12 @@ C6 ── SMTP (mock) ──► Mailpit
 | Component | Owner | Responsibility | Provided interface (lollipop) | Required interface (socket) |
 |---|---|---|---|---|
 | **C1 auth-service** (3001) | Tesfamichael | Authentication, JWT issuance/verification, RBAC, user role/active administration, audit log | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/verify`, `GET /api/auth/me`, `GET /api/users`, `GET /api/users/:id`, `PATCH /api/users/:id/role`; Better Auth endpoints `/api/better-auth/*` | PostgreSQL (`users`, `accounts`, `sessions`, `verifications`, `audit_logs`) |
-| **C2 patron-service** (3002) | Seid | Patron profile provisioning, membership numbers, patron search/status updates, eligibility evaluation | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/me`, `GET /api/patrons/:id/eligibility` | JWT verification/RBAC shared kit; PostgreSQL (`patrons`); reads loan/fine aggregates for eligibility (shared-DB read model, documented in §3.1) |
+| **C2 patron-service** (3002) | Seid | Patron profile provisioning, membership numbers, patron search/status updates, eligibility evaluation | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/me`, `GET /api/patrons/:id/eligibility` | JWT verification/RBAC shared kit; PostgreSQL (`patrons` only); eligibility calls auth user summary, circulation active-loan count and fine pending-count REST endpoints |
 | **C3 catalog-service** (3003) | Yabets | Title/book metadata, physical copy inventory, barcode lookup, search/filter, copy status updates | `GET/POST /api/books`, `GET/PATCH /api/books/:id`, `POST /api/books/:id/copies`, `GET/PATCH /api/book-copies/:id`, `GET /api/catalog/search` | JWT/RBAC; PostgreSQL (`books`, `book_copies`) |
-| **C4 circulation-service** (3004) | Selamawit | Loan issue/return/renew, reservations and FIFO hold queue, due-date/overdue calculations, domain events | `GET/POST /api/loans`, `GET /api/loans/:id`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, `GET/POST /api/reservations`, `PATCH /api/reservations/:id/ready`, `PATCH /api/reservations/:id/cancel` | C1 JWT/RBAC; C2 eligibility REST call; C3 copy availability/status REST call; PostgreSQL (`loans`, `reservations`); Redis event publisher |
-| **C5 fine-service** (3005) — Fine & Payment Adapter | Yonas | Deterministic fine assessment/waiver, sandbox/mock payment adapter, receipt events, loan-event consumer | `GET /api/fines`, `GET /api/fines/me`, `POST /api/fines/assess`, `POST /api/fines/:id/waive`, `POST /api/payments/initiate`, `GET /api/payments/:reference`, `POST /api/payments/:reference/confirm` | C1 JWT/RBAC; Redis consumption of `loan.returned`/`loan.overdue`; PostgreSQL (`fines`, `payments`); `PaymentGateway` adapter; Redis publisher |
-| **C6 notification-service** (3006) | Thressa | Event consumption, templated in-app notifications, Mailpit mock email, unread count, mark read | Redis consumer group `notification-service`; `GET /api/notifications`, `GET /api/notifications/unread-count`, `PATCH /api/notifications/:id/read` | Redis Streams (`libtrack:events`); PostgreSQL (`notifications`); SMTP to Mailpit |
-| **C7 report-service** (3007) | Wendemagegn | Operational overview, filtered loan/fine rows, CSV/PDF/XLSX exports | `GET /api/reports/overview`, `GET /api/reports/loans`, `GET /api/reports/fines`, `GET /api/reports/export?report=&format=csv\|pdf\|xlsx` | C1 JWT/RBAC; PostgreSQL read access via Prisma |
+| **C4 circulation-service** (3004) | Selamawit | Loan issue/return/renew, reservations and FIFO hold queue, due-date/overdue calculations, domain events | `GET/POST /api/loans`, `GET /api/loans/:id`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, internal count `GET /api/loans/patron/:patronId/active-count`, `GET/POST /api/reservations`, `PATCH /api/reservations/:id/ready`, `PATCH /api/reservations/:id/cancel` | C1 JWT/RBAC; C2 eligibility/contact REST calls; C3 copy availability/status REST with atomic expectedStatus claim; PostgreSQL (`loans`, `reservations`); Redis event publisher |
+| **C5 fine-service** (3005) — Fine & Payment Adapter | Yonas | Deterministic fine assessment/waiver, consumes reusable payment adapter package, receipt events, loan-event consumer | `GET /api/fines`, `GET /api/fines/me`, `POST /api/fines/assess`, `POST /api/fines/:id/waive`, `POST /api/payments/initiate`, `GET /api/payments/:reference`, `POST /api/payments/:reference/confirm`; internal eligibility count `GET /api/fines/patron/:patronId/pending-count` | C1 JWT/RBAC; C2 patron REST (contact/ownership); Redis consumption of `loan.returned`/`loan.overdue`; PostgreSQL (`fines`, `payments`); `@libtrack/payment-adapter`; Redis publisher |
+| **C6 notification-service** (3006) | Thressa | Event consumption, templated in-app notifications, Mailpit mock email, unread count, mark read | Redis consumer group `notification-service`; `GET /api/notifications`, `GET /api/notifications/unread-count`, `PATCH /api/notifications/:id/read` | Redis Streams (`libtrack:events`); C2 patron REST `/api/patrons/me` for authenticated ownership; event payload recipient fields; PostgreSQL (`notifications` only); SMTP to Mailpit |
+| **C7 report-service** (3007) | Wendemagegn | Operational overview, filtered loan/fine rows, CSV/PDF/XLSX exports | `GET /api/reports/overview`, `GET /api/reports/loans`, `GET /api/reports/fines`, `GET /api/reports/export?report=&format=csv\|pdf\|xlsx` | C1 JWT/RBAC; PostgreSQL report-owned read-model views (`report_overview`, `report_loans`, `report_fines`) only |
 | **Web UI / BFF** (3000) | Group | Role-aware UI, auth context, route protection, API proxy/rewrites, Stitch design system | Browser routes `/`, `/login`, `/register`, `/dashboard`, `/catalog`, `/patrons`, `/circulation`, `/fines`, `/notifications`, `/reports`, `/users`; `/api/*` proxy | C1–C7 OpenAPI REST interfaces |
 | **PostgreSQL 16** | Infrastructure | Persistent relational data, constraints, migrations | Relational data via Prisma Client | — |
 | **Redis 7 Streams** | Infrastructure | Event stream, consumer groups, ACK/replay semantics | Stream `libtrack:events` (`XADD`/`XREADGROUP`/`XACK`) | — |
@@ -172,11 +183,16 @@ Shared cross-cutting code lives in `src/packages/contracts` (types and event nam
 `src/packages/service-kit` (JWT/RBAC guards, event publisher/consumer helpers, validation/error
 conventions). The database package `src/database` owns the Prisma schema and seed.
 
-**Payment adapter boundary:** `fine-service` is explicitly named the **Fine & Payment Adapter**
-component and owns the reusable `PaymentGateway` interface (`payment-gateway.interface.ts`). Two
-providers implement it behind the injected `PAYMENT_GATEWAY` token:
-- `MockPaymentGateway` (`mock-payment.gateway.ts`, default): deterministic offline sandbox.
-- `StripePaymentGateway` (`stripe-payment.gateway.ts`, opt-in with `PAYMENT_PROVIDER=stripe`):
+**Payment adapter package boundary:** the reusable provider-neutral adapter is now a separate
+workspace package `@libtrack/payment-adapter` (`src/packages/payment-adapter`) with its own
+`PaymentGateway` interface, `MockPaymentGateway`, `StripePaymentGateway`, and package test suite.
+`fine-service` remains the **Fine & Payment Adapter** business component and consumes the
+package through the injected `PAYMENT_GATEWAY` token. The package is built as a workspace
+dependency inside the fine-service image; it is not a separately deployed runtime service, so
+it has its own package tests but no standalone Dockerfile (the nine deployable images remain the
+seven services, web and database bootstrap). Two providers implement the interface:
+- `MockPaymentGateway` (`src/packages/payment-adapter/src/mock-payment.gateway.ts`, default): deterministic offline sandbox.
+- `StripePaymentGateway` (`src/packages/payment-adapter/src/stripe-payment.gateway.ts`, opt-in with `PAYMENT_PROVIDER=stripe`):
   **Stripe test-mode** adapter calling Stripe's REST API for test PaymentIntents and confirming
   with a Stripe test payment method (`pm_card_visa` by default). It requires
   `PAYMENT_SANDBOX=true` and a test secret key (`sk_test_...`); live keys (`sk_live_...`) and
@@ -280,6 +296,9 @@ schemes, and report export formats.
     paginated table, page footer (A4 landscape);
   - `format=xlsx` — valid OOXML workbook with styled header row, auto column widths, numeric
     cells for amounts/overdue days, and sheet per report type.
+- **Read model:** migration `20261228000000_report_read_models` creates report-owned views
+  `report_overview`, `report_loans`, `report_fines`; `ReportsService` queries only these views,
+  not operational tables.
 - **Implementation:** `csv.util.ts` (escaped CSV), `pdf.util.ts` (deterministic PDF writer),
   `xlsx.util.ts` (minimal OOXML SpreadsheetML zip writer), orchestrated in `ReportsService`.
   This avoids heavyweight native dependencies while satisfying the SCD requirement for PDF or
@@ -293,11 +312,12 @@ schemes, and report export formats.
 
 ### 4.4 Payment adapter (`fine-service`)
 
-- **Adapters:** `MockPaymentGateway` (default deterministic offline sandbox) and opt-in
+- **Adapters:** reusable package `@libtrack/payment-adapter` (`src/packages/payment-adapter`)
+  provides `MockPaymentGateway` (default deterministic offline sandbox) and opt-in
   `StripePaymentGateway` (**Stripe test mode only**; `PAYMENT_PROVIDER=stripe`,
   `PAYMENT_SANDBOX=true`, `sk_test_...`; live keys refused) behind the `PaymentGateway`
-  interface. Fine calculation uses `FINE_DAILY_RATE` (default **10.00 ETB/day**); seeded 6-day
-  overdue fine = 60.00 ETB.
+  interface; the package has its own tests and is injected into `fine-service`. Fine calculation
+  uses `FINE_DAILY_RATE` (default **10.00 ETB/day**); seeded 6-day overdue fine = 60.00 ETB.
 - **Flow:** `POST /api/payments/initiate` creates a pending payment (mock) or Stripe test
   PaymentIntent; `POST /api/payments/:reference/confirm` confirms via mock or Stripe test payment
   method, marks the fine `PAID`, and publishes `fine.paid`; notifications generate the receipt.
@@ -322,7 +342,7 @@ schemes, and report export formats.
 | Interface contracts (OpenAPI/AsyncAPI) | 7 OpenAPI 3 files + AsyncAPI 2.6 event contract; all eight event names covered with schemas/producers/consumers | `docs/contracts/`; `tests/integration/contract-validation.test.mjs` |
 | Reuse of existing components/libraries/services + Chapter 5 evaluation | Better Auth, NestJS, Prisma, PostgreSQL, Redis Streams, Mailpit, Next.js/React/Tailwind, Docker; selection criteria, alternatives, trade-offs and evidence documented | [`docs/scd/Chapter5_Reuse_Evaluation.md`](Chapter5_Reuse_Evaluation.md) |
 | Composition style and integration pattern | Explicitly stated: hybrid hierarchical + event-driven; mediated + loose coupling; rationale and trade-offs | Section 3.4; `docs/architecture.md` §6 |
-| Packaging: each deployable component in own container image + compose runs whole system | Dockerfile for C1–C7, web, and database migration/seed; root `docker-compose.yml` defines services, PostgreSQL, Redis, Mailpit, health checks, migration/seed bootstrap; `.dockerignore` and `CI=true` pnpm installs make builds non-interactive | `src/services/*/Dockerfile`, `src/apps/web/Dockerfile`, `src/database/Dockerfile`, `docker-compose.yml` |
+| Packaging: each deployable component in own container image + compose runs whole system | Dockerfile for C1–C7, web, and database migration/seed; reusable `@libtrack/payment-adapter` package is built into the fine-service image; root `docker-compose.yml` defines services, PostgreSQL, Redis, Mailpit, health checks, migration/seed bootstrap; `.dockerignore` and `CI=true` pnpm installs make builds non-interactive | `src/services/*/Dockerfile`, `src/apps/web/Dockerfile`, `src/database/Dockerfile`, `src/packages/payment-adapter/package.json`, `docker-compose.yml` |
 | Testing: unit tests per component + at least one integration/contract test | Jest tests in services, Vitest/Testing Library in web, Node contract suite, and a real Redis Streams cross-component event test (circulation producer → fine consumer) run in CI; plus executable Playwright UI smoke script | `pnpm test` (includes `fines.event-flow.spec.ts`), `pnpm test:integration`, `.github/workflows/ci.yml` (Redis service), `tests/integration/`, `tests/e2e/ui_smoke.py` |
 
 ### 5.1 Packaging and runtime
@@ -343,11 +363,12 @@ schemes, and report export formats.
 
 | Layer | Tool / command | Coverage / result at finalization |
 |---|---|---|
-| Services | Jest (`pnpm --filter @libtrack/<service> test`) | Auth, patron, catalog, circulation, fine/payment, notification templates, report service; report service: 2 suites / 8 tests passed after PDF/XLSX work. Fine-service: 4 suites / 16 tests passed, including Stripe test-mode adapter tests and real Redis Streams `fines.event-flow.spec.ts`. |
+| Services & reusable package | Jest (`pnpm --filter @libtrack/<service> test`) + package Node tests (`pnpm --filter @libtrack/payment-adapter test`) | Auth, patron, catalog, circulation, fine/payment, notification templates, report service. Report: 2 suites / 10 tests incl. empty reports, Unicode/XML/CSV metacharacters, long cells and multi-page PDF. Fine: 3 suites / 11 tests incl. real Redis Streams `fines.event-flow.spec.ts`. Patron: 12 tests incl. expired/suspended and eligibility via REST. Catalog: 11 tests incl. atomic expected-status conflict. Circulation: 13 tests incl. concurrent copy-claim/return/renew guards. `@libtrack/payment-adapter`: 5 package tests incl. Stripe API failure + live-key/sandbox rejection. |
 | Web | Vitest + Testing Library (`pnpm --filter @libtrack/web test`) | 3 files / 6 tests passed: API client, formatting/status tones, StatusBadge; web typecheck and production build passed |
 | Contract/integration | `pnpm test:integration` (Node test runner) + fine-service Jest event-flow | 5 contract tests passed: OpenAPI presence/structure, BFF rewrite coverage, security/errors, AsyncAPI event coverage, CSV/PDF/XLSX report contract. Cross-component test: `circulation-service` publishes `loan.returned` through the shared `EventsService` to Redis; real `FinesEventConsumer` consumes and invokes `assessFine` (Redis DB 15 isolated). CI provides a Redis service container. |
 | End-to-end smoke | `tests/e2e/ui_smoke.py` (Playwright + Chrome) against live local stack | Public pages; admin + patron login; all routes; sticky sidebar/top bar under scroll; catalog search; eligibility; PDF + XLSX downloads verified; patron routes; zero console/page errors; screenshots in `docs/design/screenshots/` |
 | Export verification | Live `GET /api/reports/export` | CSV, PDF and XLSX produced for overview/loans/fines; PDF magic `%PDF-1.4`, XLSX zip integrity + LibreOffice open/convert succeeded |
+| Clean-copy validation | Fresh working-tree copy without `node_modules`/build outputs; `pnpm install --offline --frozen-lockfile --ignore-scripts` → `pnpm db:generate` → `pnpm typecheck` → `pnpm test` | Clean workspace resolved 749 packages with frozen lockfile; typecheck passed for all 12 packages; full `pnpm test` passed (16 turbo tasks) including the new payment-adapter package; migrations `report_read_models` + `concurrency_guards` applied successfully to PostgreSQL 16 |
 
 ---
 
@@ -362,9 +383,11 @@ schemes, and report export formats.
   <https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1>;
   its brand direction (logo and shelves) is implemented with code-only shared components
   `BrandLogo.tsx` and `BookshelfArt.tsx` reused across landing, login and register.
-- **Figma handoff pack:** `docs/design/figma/` contains 11 low-fidelity wireframes, a
-  component-library/UI-kit reference sheet, a prototype flow map, and step-by-step Figma import
-  and prototype instructions (generated in Stitch for assembly in Figma).
+- **Figma handoff evidence:** `docs/design/figma/` contains the completed Figma access notes and
+  exported evidence: 11 low-fidelity wireframes, a component-library/UI-kit reference sheet, and
+  a prototype flow map. The live Figma file is complete, publicly viewable (anyone with the link
+  can view), and holds the wireframes, hi-fi screens, shared component library and clickable
+  prototype.
 - **Stitch outputs:** 15 screens — Landing, Sign in, Create account, Admin Dashboard, Patron
   Dashboard, Catalog & Copy Inventory, Patron Management, My Membership, Circulation & Holds,
   Patron Circulation & Holds, Fines & Sandbox Payments, My Fines, Notifications, Membership &

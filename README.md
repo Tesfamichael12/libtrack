@@ -30,8 +30,8 @@ Next.js web app (apps/web, port 3000)
 - **Events:** Redis Streams (`libtrack:events`) with AsyncAPI 2.6 contract and consumer groups
 - **Testing/CI:** Jest + Vitest + Node contract tests + GitHub Actions
 - **Reports:** filtered overview/loans/fines + CSV, PDF and XLSX export
-- **Design deliverables:** Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1), `DESIGN.md`, 15 Stitch screens, `docs/design/UI_Mockups.pdf`, `docs/design/UML_Component_Diagram.png`, shared code components `BrandLogo` and `BookshelfArt` (code-only logo/shelf artwork used consistently across landing, sign-in and registration)
-- **Payments:** deterministic `MockPaymentGateway` (default) plus opt-in **Stripe test-mode** `StripePaymentGateway` behind the same `PaymentGateway` interface (`PAYMENT_PROVIDER=stripe`, `PAYMENT_SANDBOX=true`, `sk_test_...` key only; live keys refused; no real charges)
+- **Design deliverables:** completed public Figma project [Library Management System](https://www.figma.com/design/kQF7n21bLnrebAfWH6Wlxy/Library-Managment-System?node-id=2-4165&t=obAw6zy1UDcKlKQQ-1) with wireframes, high-fidelity screens, component library and clickable prototype; exported handoff evidence in `docs/design/figma/`; `DESIGN.md`; 15 Stitch screens; `docs/design/UI_Mockups.pdf`; `docs/design/UML_Component_Diagram.png`; shared code components `BrandLogo` and `BookshelfArt`
+- **Payments:** reusable `@libtrack/payment-adapter` package (`src/packages/payment-adapter`) with deterministic `MockPaymentGateway` (default) plus opt-in **Stripe test-mode** `StripePaymentGateway` behind the same `PaymentGateway` interface (`PAYMENT_PROVIDER=stripe`, `PAYMENT_SANDBOX=true`, `sk_test_...` key only; live keys refused; no real charges)
 - **Packaging:** one Dockerfile per service/web + `docker-compose.yml` + Mailpit mock inbox
 
 ## Services
@@ -64,6 +64,8 @@ libtrack/
 │   ├── apps/web/                  # Next.js application
 │   ├── services/                  # 7 NestJS services
 │   ├── packages/contracts/        # Shared event names, roles, ports, DTO contracts
+│   ├── packages/service-kit/      # Shared guards, event helpers, audit service
+│   ├── packages/payment-adapter/  # Reusable payment gateway interface, mock + Stripe test adapters
 │   └── database/                  # Prisma schema, migrations, synthetic seed
 ├── tests/                         # cross-component integration tests
 ├── docker-compose.yml
