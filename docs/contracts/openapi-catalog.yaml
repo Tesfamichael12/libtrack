@@ -1,0 +1,396 @@
+openapi: 3.0.3
+info:
+  title: LibTrack Catalog Service (C3)
+  version: 1.0.0
+  description: Books, physical copy inventory, search, and copy availability for LibTrack.
+servers:
+  - url: http://localhost:3003
+    description: Local development
+  - url: http://catalog-service:3003
+    description: Docker Compose internal service URL
+tags:
+  - name: Books
+  - name: BookCopies
+  - name: Catalog
+paths:
+  /api/books:
+    get:
+      tags: [Books]
+      summary: List/search books
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          description: Search title, author, ISBN, or category
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: author
+          in: query
+          schema:
+            type: string
+        - name: availableOnly
+          in: query
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Matching books with copy counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        "401":
+          description: Unauthorized
+    post:
+      tags: [Books]
+      summary: Create a book (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookRequest"
+      responses:
+        "201":
+          description: Created book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "409":
+          description: Duplicate ISBN
+  /api/books/{id}:
+    get:
+      tags: [Books]
+      summary: Get a book with its copies
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+      responses:
+        "200":
+          description: Book detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+    patch:
+      tags: [Books]
+      summary: Update a book (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookRequest"
+      responses:
+        "200":
+          description: Updated book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Duplicate ISBN
+  /api/books/{id}/copies:
+    get:
+      tags: [BookCopies]
+      summary: List copies of a book
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+      responses:
+        "200":
+          description: Copy list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookCopy"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Book not found
+    post:
+      tags: [BookCopies]
+      summary: Add a physical copy (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookCopyRequest"
+      responses:
+        "201":
+          description: Created copy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookCopy"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Book not found
+        "409":
+          description: Duplicate barcode
+  /api/book-copies/{id}:
+    get:
+      tags: [BookCopies]
+      summary: Get a physical copy
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CopyId"
+      responses:
+        "200":
+          description: Copy record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookCopy"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+    patch:
+      tags: [BookCopies]
+      summary: Update copy status, shelf code, or condition (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CopyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookCopyRequest"
+      responses:
+        "200":
+          description: Updated copy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookCopy"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/catalog/search:
+    get:
+      tags: [Catalog]
+      summary: Catalog search alias for /api/books
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: author
+          in: query
+          schema:
+            type: string
+        - name: availableOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Matching books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        "401":
+          description: Unauthorized
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    BookId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CopyId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    CopyStatus:
+      type: string
+      enum: [AVAILABLE, CHECKED_OUT, RESERVED, LOST, DAMAGED]
+    BookCopy:
+      type: object
+      required: [id, bookId, barcode, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookId:
+          type: string
+          format: uuid
+        barcode:
+          type: string
+        shelfCode:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/CopyStatus"
+        condition:
+          type: string
+          nullable: true
+    Book:
+      type: object
+      required: [id, isbn, title, author, category, totalCopies, availableCopies]
+      properties:
+        id:
+          type: string
+          format: uuid
+        isbn:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        publisher:
+          type: string
+          nullable: true
+        category:
+          type: string
+        description:
+          type: string
+          nullable: true
+        totalCopies:
+          type: integer
+        availableCopies:
+          type: integer
+        copies:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookCopy"
+    CreateBookRequest:
+      type: object
+      required: [isbn, title, author, category]
+      properties:
+        isbn:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        publisher:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+    UpdateBookRequest:
+      type: object
+      minProperties: 1
+      properties:
+        isbn:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        publisher:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+    CreateBookCopyRequest:
+      type: object
+      properties:
+        barcode:
+          type: string
+          description: Optional; auto-generated when omitted
+        shelfCode:
+          type: string
+        condition:
+          type: string
+    UpdateBookCopyRequest:
+      type: object
+      minProperties: 1
+      properties:
+        shelfCode:
+          type: string
+        status:
+          $ref: "#/components/schemas/CopyStatus"
+        condition:
+          type: string

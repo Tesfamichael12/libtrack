@@ -1,7 +1,7 @@
 # Configuration Item (CI) Register — LibTrack
 
 **Project:** LibTrack — Campus Library Book Borrowing System  
-**Team:** Group 8 (7 members)  
+**Team:** Group 7 Code Worriors (7 members)  
 **Status:** Draft placeholder — populate before `BL1`
 
 | CI ID | CI Name | Path | Version | Owner | Category | Status |

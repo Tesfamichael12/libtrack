@@ -1,26 +1,45 @@
-# notification-service
+# notification-service (C6)
 
-**Component:** Notification service · **Port:** 3006 · **Owner:** M6 (Integration & Promotion Lead)
+**Component:** Event-Driven Notification Service · **Port:** 3006 · **Owner:** Thressa (`Thressamenilekk`)
 
-## Responsibility
+NestJS + TypeScript + Prisma service that consumes LibTrack events from Redis Streams, stores in-app notifications, and sends mock email to Mailpit.
 
-Event-driven in-app and mock email notifications and reminders
+## Responsibilities
 
-## Ownership
+- Consume Redis Stream `libtrack:events` with consumer group `notification-service`
+- Map events to user-friendly templates:
+  - `patron.registered`, `loan.created`, `loan.returned`, `loan.due_soon`, `loan.overdue`, `fine.assessed`, `fine.paid`, `reservation.ready`
+- Persist `Notification` records for the recipient (`userId` / `patronId`)
+- Send mock email through Mailpit SMTP (no real email)
+- List authenticated user's notifications, unread count, mark as read with ownership checks
+- Health endpoint `/health`
 
-- **Tables (Prisma):** Notification
-- **Planned endpoints:** GET /api/notifications, PATCH /api/notifications/:id/read
-- **Events:** Consumes patron.registered, loan.created, loan.due_soon, loan.overdue, loan.returned, reservation.ready, fine.assessed, fine.paid
+## Endpoints
 
-## Current scaffold
+| Method | Path | Access |
+|---|---|---|
+| GET | `/health` | Public |
+| GET | `/api/notifications` | PATRON, LIBRARIAN, ADMIN (own notifications) |
+| GET | `/api/notifications/unread-count` | PATRON, LIBRARIAN, ADMIN |
+| PATCH | `/api/notifications/:id/read` | Owner (PATRON, LIBRARIAN, ADMIN) |
 
-This service currently exposes `GET /health` returning `{ status: "ok", service: "notification-service", timestamp }`.
-Domain modules, controllers, DTOs, Prisma repositories, Redis event handlers, tests, and contract files are added on the owning member's component branch.
+Contract: [`docs/contracts/openapi-notification.yaml`](../../../docs/contracts/openapi-notification.yaml)
+
+## Event consumer & mock email
+
+- Consumer group: `notification-service`
+- Events envelope parsed by `@libtrack/service-kit` `EventsService`
+- Mock SMTP via `nodemailer` to `MAILPIT_SMTP_HOST:MAILPIT_SMTP_PORT` (Mailpit inbox UI at `http://localhost:8025`)
+- Email delivery failure still keeps the in-app notification record (status `FAILED`)
+
+## Environment variables
+
+`REDIS_URL`, `DATABASE_URL`, `MAILPIT_SMTP_HOST` (default `localhost`), `MAILPIT_SMTP_PORT` (default `1025`), `MAIL_FROM` (default `LibTrack <no-reply@libtrack.test>`).
 
 ## Commands
 
 ```bash
 pnpm --filter @libtrack/notification-service build
-pnpm --filter @libtrack/notification-service start:dev
+pnpm --filter @libtrack/notification-service typecheck
 pnpm --filter @libtrack/notification-service test
 ```

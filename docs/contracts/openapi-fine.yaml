@@ -1,0 +1,322 @@
+openapi: 3.0.3
+info:
+  title: LibTrack Fine & Sandbox Payment Service (C5)
+  version: 1.0.0
+  description: Fine assessment, waive, and deterministic sandbox/mock payment adapter for LibTrack.
+servers:
+  - url: http://localhost:3005
+    description: Local development
+  - url: http://fine-service:3005
+    description: Docker Compose internal service URL
+tags:
+  - name: Fines
+  - name: Payments
+paths:
+  /api/fines:
+    get:
+      tags: [Fines]
+      summary: List fines (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: patronId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: loanId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/FineStatus"
+      responses:
+        "200":
+          description: Fine list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Fine"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /api/fines/me:
+    get:
+      tags: [Fines]
+      summary: List the authenticated patron's fines
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Own fines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Fine"
+        "401":
+          description: Unauthorized
+  /api/fines/assess:
+    post:
+      tags: [Fines]
+      summary: Assess a fine for an overdue loan (LIBRARIAN or ADMIN)
+      description: Idempotent per loan; returns the existing fine when already assessed.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssessFineRequest"
+      responses:
+        "201":
+          description: Fine assessed or existing fine returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fine"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /api/fines/{id}:
+    get:
+      tags: [Fines]
+      summary: Get a fine (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/FineId"
+      responses:
+        "200":
+          description: Fine record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fine"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/fines/{id}/waive:
+    post:
+      tags: [Fines]
+      summary: Waive a pending fine (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/FineId"
+      responses:
+        "200":
+          description: Waived fine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fine"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Fine is not pending
+  /api/payments/initiate:
+    post:
+      tags: [Payments]
+      summary: Initiate a sandbox/mock payment for a pending fine
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitiatePaymentRequest"
+      responses:
+        "201":
+          description: Payment initiated (PENDING)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          description: Validation error or fine not payable
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden (patron does not own fine)
+        "404":
+          description: Fine not found
+        "409":
+          description: Fine already paid
+  /api/payments/{reference}:
+    get:
+      tags: [Payments]
+      summary: Get a payment by reference
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PaymentReference"
+      responses:
+        "200":
+          description: Payment record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+  /api/payments/{reference}/confirm:
+    post:
+      tags: [Payments]
+      summary: Confirm a sandbox/mock payment and mark the fine paid
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PaymentReference"
+      responses:
+        "200":
+          description: Confirmed payment and updated fine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentConfirmation"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden (patron does not own fine)
+        "404":
+          description: Payment not found
+        "409":
+          description: Payment/fine state conflict
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    FineId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PaymentReference:
+      name: reference
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    FineStatus:
+      type: string
+      enum: [PENDING, PAID, WAIVED]
+    PaymentStatus:
+      type: string
+      enum: [PENDING, SUCCESS, FAILED]
+    Fine:
+      type: object
+      required: [id, loanId, patronId, amount, reason, status, assessedAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        loanId:
+          type: string
+          format: uuid
+        patronId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          example: 30
+        reason:
+          type: string
+        status:
+          $ref: "#/components/schemas/FineStatus"
+        assessedAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    Payment:
+      type: object
+      required: [id, fineId, amount, provider, reference, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        fineId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        provider:
+          type: string
+          example: mock
+        reference:
+          type: string
+          example: PAY-1A2B3C4D
+        status:
+          $ref: "#/components/schemas/PaymentStatus"
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    PaymentConfirmation:
+      type: object
+      required: [payment, fine]
+      properties:
+        payment:
+          $ref: "#/components/schemas/Payment"
+        fine:
+          $ref: "#/components/schemas/Fine"
+    AssessFineRequest:
+      type: object
+      required: [loanId, patronId, overdueDays]
+      properties:
+        loanId:
+          type: string
+          format: uuid
+        patronId:
+          type: string
+          format: uuid
+        overdueDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+        reason:
+          type: string
+          maxLength: 240
+    InitiatePaymentRequest:
+      type: object
+      required: [fineId]
+      properties:
+        fineId:
+          type: string
+          format: uuid

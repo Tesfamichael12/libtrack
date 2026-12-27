@@ -1,26 +1,48 @@
-# report-service
+# report-service (C7)
 
-**Component:** Report service · **Port:** 3007 · **Owner:** M7 (Traceability & Reporting Lead)
+**Component:** Report Management Service · **Port:** 3007 · **Owner:** Wendemagegn (`wende12github`)
 
-## Responsibility
+NestJS + TypeScript + Prisma read-only reporting service for LibTrack.
 
-Operational and financial reports with filters and CSV/PDF/XLSX export
+## v1.0 scope
 
-## Ownership
+- Library overview metrics (books, copies, patrons, active/overdue loans, unpaid/collected fines)
+- Loan report rows with status/patron filters
+- Fine report rows with status/patron filters and latest successful payment reference
+- CSV export for `overview`, `loans`, and `fines`
+- Role-restricted access (`LIBRARIAN`, `ADMIN`)
+- Health endpoint `/health`
 
-- **Tables (Prisma):** Read-only queries / report views
-- **Planned endpoints:** GET /api/reports/overview, GET /api/reports/loans, GET /api/reports/fines, GET /api/reports/export
-- **Events:** Consumes events for read-model/statistics where needed
+> CR-002 (v1.1) will extend this component with advanced report filters (date range + categories/status) and PDF/XLSX export.
 
-## Current scaffold
+## Endpoints
 
-This service currently exposes `GET /health` returning `{ status: "ok", service: "report-service", timestamp }`.
-Domain modules, controllers, DTOs, Prisma repositories, Redis event handlers, tests, and contract files are added on the owning member's component branch.
+| Method | Path | Access |
+|---|---|---|
+| GET | `/health` | Public |
+| GET | `/api/reports/overview` | LIBRARIAN, ADMIN |
+| GET | `/api/reports/loans?status=&patronId=&limit=&offset=` | LIBRARIAN, ADMIN |
+| GET | `/api/reports/fines?status=&patronId=` | LIBRARIAN, ADMIN |
+| GET | `/api/reports/export?report=overview|loans|fines&format=csv&status=&patronId=` | LIBRARIAN, ADMIN |
+
+Contract: [`docs/contracts/openapi-report.yaml`](../../../docs/contracts/openapi-report.yaml)
+
+## Data access
+
+Read-only queries via Prisma across the shared database:
+- `Book`, `BookCopy`, `Patron`, `Loan`, `Fine`, `Payment`
+- No tables are owned here (report views / aggregations only)
+
+## CSV export
+
+- Escapes commas, quotes, and newlines per RFC-style CSV quoting
+- Returns `Content-Type: text/csv; charset=utf-8`
+- Returns `Content-Disposition: attachment; filename="libtrack-report.csv"`
 
 ## Commands
 
 ```bash
 pnpm --filter @libtrack/report-service build
-pnpm --filter @libtrack/report-service start:dev
+pnpm --filter @libtrack/report-service typecheck
 pnpm --filter @libtrack/report-service test
 ```

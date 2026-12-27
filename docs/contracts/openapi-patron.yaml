@@ -1,0 +1,269 @@
+openapi: 3.0.3
+info:
+  title: LibTrack Patron Service (C2)
+  version: 1.0.0
+  description: Patron membership profiles and borrowing eligibility for LibTrack.
+servers:
+  - url: http://localhost:3002
+    description: Local development
+  - url: http://patron-service:3002
+    description: Docker Compose internal service URL
+tags:
+  - name: Patrons
+paths:
+  /api/patrons:
+    get:
+      tags: [Patrons]
+      summary: List patrons (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/PatronStatus"
+        - name: q
+          in: query
+          description: Case-insensitive search over name, email, membership number
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Patron list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patron"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    post:
+      tags: [Patrons]
+      summary: Create a patron membership profile (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePatronRequest"
+      responses:
+        "201":
+          description: Created patron
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patron"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Referenced user not found
+        "409":
+          description: Patron already exists for user or duplicate membership number
+  /api/patrons/me:
+    get:
+      tags: [Patrons]
+      summary: Get or lazily provision the authenticated user's patron profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Patron profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patron"
+        "401":
+          description: Unauthorized
+  /api/patrons/{id}:
+    get:
+      tags: [Patrons]
+      summary: Get a patron by ID (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PatronId"
+      responses:
+        "200":
+          description: Patron record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patron"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    patch:
+      tags: [Patrons]
+      summary: Update patron profile/status (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PatronId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePatronRequest"
+      responses:
+        "200":
+          description: Updated patron
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patron"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/patrons/{id}/eligibility:
+    get:
+      tags: [Patrons]
+      summary: Check whether a patron is eligible to borrow (LIBRARIAN or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PatronId"
+      responses:
+        "200":
+          description: Eligibility result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EligibilityResponse"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Patron not found
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    PatronId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    PatronStatus:
+      type: string
+      enum: [ACTIVE, SUSPENDED, EXPIRED]
+    Patron:
+      type: object
+      required: [id, userId, membershipNumber, fullName, email, status, joinedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+        membershipNumber:
+          type: string
+          example: LT-2026-4F2A9C
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/PatronStatus"
+        joinedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    CreatePatronRequest:
+      type: object
+      required: [userId]
+      properties:
+        userId:
+          type: string
+          description: Existing auth-service User ID
+        fullName:
+          type: string
+          description: Optional override; defaults to the linked Better Auth user name
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    UpdatePatronRequest:
+      type: object
+      minProperties: 1
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 40
+        status:
+          $ref: "#/components/schemas/PatronStatus"
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    EligibilityResponse:
+      type: object
+      required: [patron, eligible, reasons, activeLoans, pendingFines, maxActiveLoans]
+      properties:
+        patron:
+          $ref: "#/components/schemas/Patron"
+        eligible:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+        activeLoans:
+          type: integer
+        pendingFines:
+          type: integer
+        maxActiveLoans:
+          type: integer
+          example: 3
