@@ -15,6 +15,7 @@ import {
   type PatronStatus,
 } from '@libtrack/contracts';
 import { AuditService, EventsService } from '@libtrack/service-kit';
+import { DirectoryClient, type UserIdentity } from './clients/directory.client';
 import { CreatePatronDto } from './dto/create-patron.dto';
 import { UpdatePatronDto } from './dto/update-patron.dto';
 import { toPatronProfile, type PatronRecord } from './patron.mapper';
@@ -27,6 +28,7 @@ export class PatronsService {
   constructor(
     private readonly eventsService: EventsService,
     private readonly auditService: AuditService,
+    private readonly directoryClient: DirectoryClient,
   ) {}
 
   async listPatrons(options: {
@@ -67,12 +69,31 @@ export class PatronsService {
     return patrons.map((patron) => toPatronProfile(patron as PatronRecord));
   }
 
-  async createPatron(dto: CreatePatronDto, actor?: AuthenticatedUser): Promise<PatronProfile> {
-    const user = await prisma.user.findUnique({ where: { id: dto.userId } });
-    if (!user) {
-      throw new NotFoundException('Linked auth user not found');
+  async createPatron(
+    dto: CreatePatronDto,
+    actor?: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<PatronProfile> {
+    let user: UserIdentity;
+    try {
+      user = await this.directoryClient.getUser(dto.userId, authorization);
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw new NotFoundException('Linked auth user not found');
+      }
+      throw error;
     }
+    if (user.isActive === false) {
+      throw new BadRequestException('Linked auth user is inactive');
+    }
+    return this.createPatronFromIdentity(user, dto, actor);
+  }
 
+  private async createPatronFromIdentity(
+    user: UserIdentity,
+    dto: CreatePatronDto,
+    actor?: AuthenticatedUser,
+  ): Promise<PatronProfile> {
     const existing = await prisma.patron.findUnique({ where: { userId: dto.userId } });
     if (existing) {
       throw new ConflictException('A patron profile already exists for this user');
@@ -132,16 +153,11 @@ export class PatronsService {
       return toPatronProfile(existing as PatronRecord);
     }
 
-    const authUser = await prisma.user.findUnique({ where: { id: user.id } });
-    if (!authUser) {
-      throw new NotFoundException('Authenticated user not found');
-    }
-
-    return this.createPatron({
-      userId: authUser.id,
-      fullName: authUser.name,
-      email: authUser.email,
-    }, user);
+    return this.createPatronFromIdentity(
+      { id: user.id, name: user.fullName, email: user.email },
+      { userId: user.id, fullName: user.fullName, email: user.email },
+      user,
+    );
   }
 
   async getPatron(id: string): Promise<PatronProfile> {
@@ -209,24 +225,16 @@ export class PatronsService {
     return toPatronProfile(updated as PatronRecord);
   }
 
-  async getEligibility(id: string): Promise<PatronEligibility> {
+  async getEligibility(id: string, authorization?: string): Promise<PatronEligibility> {
     const patron = await prisma.patron.findUnique({ where: { id } });
     if (!patron) {
       throw new NotFoundException('Patron not found');
     }
 
-    const activeLoans = await prisma.loan.count({
-      where: {
-        patronId: id,
-        status: { in: ['CHECKED_OUT', 'RENEWED', 'OVERDUE'] as any },
-      },
-    });
-    const pendingFines = await prisma.fine.count({
-      where: {
-        patronId: id,
-        status: 'PENDING' as any,
-      },
-    });
+    const [activeLoans, pendingFines] = await Promise.all([
+      this.directoryClient.getActiveLoanCount(id, authorization),
+      this.directoryClient.getPendingFineCount(id, authorization),
+    ]);
 
     const reasons: string[] = [];
     if (patron.status !== 'ACTIVE') {

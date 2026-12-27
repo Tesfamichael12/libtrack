@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -44,9 +45,10 @@ export class PatronsController {
   @Roles('LIBRARIAN', 'ADMIN')
   createPatron(
     @Body() dto: CreatePatronDto,
+    @Headers('authorization') authorization: string | undefined,
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<PatronProfile> {
-    return this.patronsService.createPatron(dto, actor);
+    return this.patronsService.createPatron(dto, actor, authorization);
   }
 
   @Get(':id')
@@ -67,7 +69,10 @@ export class PatronsController {
 
   @Get(':id/eligibility')
   @Roles('LIBRARIAN', 'ADMIN')
-  getEligibility(@Param('id') id: string): Promise<PatronEligibility> {
-    return this.patronsService.getEligibility(id);
+  getEligibility(
+    @Param('id') id: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<PatronEligibility> {
+    return this.patronsService.getEligibility(id, authorization);
   }
 }

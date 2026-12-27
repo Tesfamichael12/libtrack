@@ -18,6 +18,21 @@ export class UsersController {
     return this.usersService.listUsers();
   }
 
+  @Get(':id/summary')
+  @Roles('LIBRARIAN', 'ADMIN')
+  async getUserSummary(
+    @Param('id') id: string,
+  ): Promise<Pick<UserProfile, 'id' | 'name' | 'email' | 'role' | 'isActive'>> {
+    const user = await this.usersService.getUser(id);
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      isActive: user.isActive,
+    };
+  }
+
   @Get(':id')
   @Roles('ADMIN')
   getUser(@Param('id') id: string): Promise<UserProfile> {

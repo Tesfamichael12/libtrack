@@ -5,6 +5,7 @@ import type {
   NotificationProfile,
 } from '@libtrack/contracts';
 import type { EventEnvelope } from '@libtrack/service-kit';
+import { PatronClient } from './clients/patron.client';
 import { MailService } from './mail.service';
 import { toNotificationProfile, type NotificationRecord } from './notification.mapper';
 import { buildNotificationTemplate } from './notification.templates';
@@ -17,14 +18,17 @@ interface Recipient {
 
 @Injectable()
 export class NotificationsService {
-  constructor(private readonly mailService: MailService) {}
+  constructor(
+    private readonly mailService: MailService,
+    private readonly patronClient: PatronClient,
+  ) {}
 
   async handleEvent(envelope: EventEnvelope): Promise<void> {
     const data = (envelope.data ?? {}) as Record<string, unknown>;
     const template = buildNotificationTemplate(envelope.type, data);
     if (!template) return;
 
-    const recipient = await this.resolveRecipient(data);
+    const recipient = this.resolveRecipient(data);
     if (!recipient.patronId && !recipient.userId) return;
 
     const notification = await prisma.notification.create({
@@ -52,8 +56,11 @@ export class NotificationsService {
     });
   }
 
-  async listForUser(actor: AuthenticatedUser): Promise<NotificationProfile[]> {
-    const where = await this.buildOwnershipWhere(actor);
+  async listForUser(
+    actor: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<NotificationProfile[]> {
+    const where = await this.buildOwnershipWhere(actor, authorization);
     const notifications = await prisma.notification.findMany({
       where: where as any,
       orderBy: { createdAt: 'desc' },
@@ -62,24 +69,31 @@ export class NotificationsService {
     return notifications.map((record) => toNotificationProfile(record as NotificationRecord));
   }
 
-  async unreadCount(actor: AuthenticatedUser): Promise<{ unread: number }> {
-    const where = await this.buildOwnershipWhere(actor);
+  async unreadCount(
+    actor: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<{ unread: number }> {
+    const where = await this.buildOwnershipWhere(actor, authorization);
     const unread = await prisma.notification.count({
       where: { ...(where as any), status: { not: 'READ' } },
     });
     return { unread };
   }
 
-  async markRead(id: string, actor: AuthenticatedUser): Promise<NotificationProfile> {
+  async markRead(
+    id: string,
+    actor: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<NotificationProfile> {
     const notification = await prisma.notification.findUnique({ where: { id } });
     if (!notification) {
       throw new NotFoundException('Notification not found');
     }
 
-    const patron = await prisma.patron.findUnique({ where: { userId: actor.id } });
+    const patronId = await this.resolvePatronId(actor, authorization);
     const owns =
       notification.userId === actor.id ||
-      (!!patron && notification.patronId === patron.id);
+      (!!patronId && notification.patronId === patronId);
     if (!owns) {
       throw new ForbiddenException('You can only update your own notifications');
     }
@@ -95,48 +109,55 @@ export class NotificationsService {
     return toNotificationProfile(updated as NotificationRecord);
   }
 
-  private async buildOwnershipWhere(actor: AuthenticatedUser): Promise<Record<string, unknown>> {
-    const patron = await prisma.patron.findUnique({ where: { userId: actor.id } });
-    if (!patron) {
+  private async buildOwnershipWhere(
+    actor: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<Record<string, unknown>> {
+    const patronId = await this.resolvePatronId(actor, authorization);
+    if (!patronId) {
       return { userId: actor.id };
     }
     return {
-      OR: [{ userId: actor.id }, { patronId: patron.id }],
+      OR: [{ userId: actor.id }, { patronId }],
     };
   }
 
-  private async resolveRecipient(data: Record<string, unknown>): Promise<Recipient> {
-    let patronId =
+  /**
+   * Resolve the calling patron's id through patron-service's public REST interface.
+   * Staff notifications are keyed by userId and have no patron profile requirement.
+   */
+  private async resolvePatronId(
+    actor: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<string | null> {
+    if (actor.role !== 'PATRON' || !authorization) return null;
+    try {
+      const patron = await this.patronClient.getMe(authorization);
+      return patron.id;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Recipient data comes from the event payload produced by the owning service.
+   * Notification-service never reads another service's patron table.
+   */
+  private resolveRecipient(data: Record<string, unknown>): Recipient {
+    const patronId =
       typeof data.patronId === 'string' && data.patronId ? data.patronId : undefined;
-    let userId =
+    const userId =
       typeof data.patronUserId === 'string' && data.patronUserId
         ? data.patronUserId
         : typeof data.userId === 'string' && data.userId
           ? data.userId
           : undefined;
-    let email =
+    const email =
       typeof data.patronEmail === 'string' && data.patronEmail
         ? data.patronEmail
         : typeof data.email === 'string' && data.email
           ? data.email
           : undefined;
-
-    if (patronId && (!userId || !email)) {
-      const patron = await prisma.patron.findUnique({ where: { id: patronId } });
-      if (patron) {
-        userId = userId ?? patron.userId;
-        email = email ?? patron.email;
-      }
-    }
-
-    if (!patronId && userId) {
-      const patron = await prisma.patron.findUnique({ where: { userId } });
-      if (patron) {
-        patronId = patron.id;
-        email = email ?? patron.email;
-      }
-    }
-
     return { patronId, userId, email };
   }
 }

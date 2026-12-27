@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Param,
   Post,
   Query,
@@ -29,17 +30,30 @@ export class FinesController {
 
   @Get('me')
   @Roles('PATRON', 'LIBRARIAN', 'ADMIN')
-  listMyFines(@CurrentUser() actor: AuthenticatedUser): Promise<FineProfile[]> {
-    return this.finesService.listMyFines(actor);
+  listMyFines(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<FineProfile[]> {
+    return this.finesService.listMyFines(actor, authorization);
   }
 
   @Post('assess')
   @Roles('LIBRARIAN', 'ADMIN')
   assess(
     @Body() dto: AssessFineDto,
+    @Headers('authorization') authorization: string | undefined,
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<FineProfile> {
-    return this.finesService.assessFine(dto, actor);
+    return this.finesService.assessFine(dto, actor, authorization);
+  }
+
+  @Get('patron/:patronId/pending-count')
+  @Roles('LIBRARIAN', 'ADMIN')
+  async pendingFineCount(
+    @Param('patronId') patronId: string,
+  ): Promise<{ patronId: string; pendingFines: number }> {
+    const pendingFines = await this.finesService.countPendingFinesForPatron(patronId);
+    return { patronId, pendingFines };
   }
 
   @Get(':id')

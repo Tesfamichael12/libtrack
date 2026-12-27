@@ -60,6 +60,9 @@ export class FinesEventConsumer implements OnModuleInit, OnModuleDestroy {
       loanId?: string;
       patronId?: string;
       overdueDays?: number;
+      patronName?: string;
+      patronEmail?: string;
+      patronUserId?: string;
     };
     if (
       (envelope.type === EVENT_NAMES.LOAN_RETURNED ||
@@ -77,6 +80,9 @@ export class FinesEventConsumer implements OnModuleInit, OnModuleDestroy {
           envelope.type === EVENT_NAMES.LOAN_RETURNED
             ? 'Overdue return'
             : 'Overdue loan',
+        ...(data.patronName ? { patronName: data.patronName } : {}),
+        ...(data.patronEmail ? { patronEmail: data.patronEmail } : {}),
+        ...(data.patronUserId ? { patronUserId: data.patronUserId } : {}),
       });
     }
   }

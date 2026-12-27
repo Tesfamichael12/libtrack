@@ -46,8 +46,12 @@ Published to Redis Stream `libtrack:events`:
 
 ## Data ownership
 
-- `Patron` table (linked 1:1 to `User`)
-- Read-only aggregate counts from `Loan` and `Fine` for eligibility checks
+- `Patron` table only (linked 1:1 to `User`; no cross-service table reads)
+- Eligibility reads via published REST interfaces:
+  - `GET /api/users/:id/summary` (auth-service, LIBRARIAN/ADMIN)
+  - `GET /api/loans/patron/:patronId/active-count` (circulation-service, LIBRARIAN/ADMIN)
+  - `GET /api/fines/patron/:patronId/pending-count` (fine-service, LIBRARIAN/ADMIN)
+- `AUTH_SERVICE_URL` (default `http://localhost:3001`), `CIRCULATION_SERVICE_URL` (`http://localhost:3004`), `FINE_SERVICE_URL` (`http://localhost:3005`); the caller's bearer token is forwarded.
 
 ## Commands
 

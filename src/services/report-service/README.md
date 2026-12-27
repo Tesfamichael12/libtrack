@@ -29,9 +29,13 @@ Contract: [`docs/contracts/openapi-report.yaml`](../../../docs/contracts/openapi
 
 ## Data access
 
-Read-only queries via Prisma across the shared database:
-- `Book`, `BookCopy`, `Patron`, `Loan`, `Fine`, `Payment`
-- No tables are owned here (report views / aggregations only)
+Read-only queries only against report-owned read-model views created in migration
+`20261228000000_report_read_models`:
+- `report_overview` — aggregated metrics
+- `report_loans` — joined loan/patron/copy/book rows with overdue days
+- `report_fines` — joined fine/patron rows with latest successful payment reference
+
+`ReportsService` never queries operational tables directly; the views are the reporting boundary.
 
 ## CSV export
 
