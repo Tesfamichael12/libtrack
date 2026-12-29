@@ -11,15 +11,8 @@ import {
 } from '@libtrack/contracts';
 import { buildCsv } from './csv.util';
 import { buildPdfReport } from './pdf.util';
-import {
-  toFineReportRow,
-  toLoanReportRow,
-  type ReportFineRecord,
-  type ReportLoanRecord,
-} from './report.mapper';
 import { buildXlsxReport } from './xlsx.util';
 
-const ACTIVE_LOAN_STATUSES = ['CHECKED_OUT', 'RENEWED', 'OVERDUE'];
 const EXPORT_FORMATS = ['csv', 'pdf', 'xlsx'] as const;
 const REPORT_TYPES = ['overview', 'loans', 'fines'] as const;
 
@@ -42,6 +35,55 @@ interface TabularReport {
   generatedAt: string;
 }
 
+interface OverviewViewRow {
+  totalBooks: number;
+  totalCopies: number;
+  availableCopies: number;
+  checkedOutCopies: number;
+  totalPatrons: number;
+  activePatrons: number;
+  suspendedPatrons: number;
+  activeLoans: number;
+  overdueLoans: number;
+  unpaidFines: number;
+  unpaidFineAmount: number;
+  collectedFineAmount: number;
+}
+
+interface LoanViewRow {
+  loanId: string;
+  status: string;
+  patronId: string;
+  patronName: string;
+  patronEmail: string;
+  copyId: string;
+  barcode: string;
+  bookTitle: string;
+  bookAuthor: string;
+  borrowedAt: Date | string;
+  dueAt: Date | string;
+  returnedAt: Date | string | null;
+  overdueDays: number;
+}
+
+interface FineViewRow {
+  fineId: string;
+  status: string;
+  patronId: string;
+  patronName: string;
+  patronEmail: string;
+  loanId: string;
+  amount: number | string;
+  reason: string;
+  assessedAt: Date | string;
+  paidAt: Date | string | null;
+  paymentReference: string | null;
+}
+
+function toIso(value: Date | string): string {
+  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+}
+
 function dateOnly(value: string | null | undefined): string {
   if (!value) return '-';
   const date = new Date(value);
@@ -57,63 +99,41 @@ function etb(value: number): string {
 export class ReportsService {
   async getOverview(): Promise<ReportOverview> {
     const now = new Date();
-    const [
-      totalBooks,
-      totalCopies,
-      availableCopies,
-      checkedOutCopies,
-      totalPatrons,
-      activePatrons,
-      suspendedPatrons,
-      activeLoans,
-      overdueLoans,
-      unpaidFines,
-      unpaidFineAggregate,
-      collectedAggregate,
-    ] = await Promise.all([
-      prisma.book.count(),
-      prisma.bookCopy.count(),
-      prisma.bookCopy.count({ where: { status: 'AVAILABLE' } }),
-      prisma.bookCopy.count({
-        where: { status: { in: ['CHECKED_OUT', 'RESERVED'] as any } },
-      }),
-      prisma.patron.count(),
-      prisma.patron.count({ where: { status: 'ACTIVE' } }),
-      prisma.patron.count({ where: { status: 'SUSPENDED' } }),
-      prisma.loan.count({
-        where: { status: { in: ACTIVE_LOAN_STATUSES as any } },
-      }),
-      prisma.loan.count({
-        where: {
-          status: { in: ACTIVE_LOAN_STATUSES as any },
-          dueAt: { lt: now },
-        },
-      }),
-      prisma.fine.count({ where: { status: 'PENDING' } }),
-      prisma.fine.aggregate({
-        where: { status: 'PENDING' },
-        _sum: { amount: true },
-      }),
-      prisma.payment.aggregate({
-        where: { status: 'SUCCESS' },
-        _sum: { amount: true },
-      }),
-    ]);
-
+    const rows = await prisma.$queryRaw<OverviewViewRow[]>`
+      SELECT * FROM report_overview
+    `;
+    const row = rows[0];
+    if (!row) {
+      return {
+        generatedAt: now.toISOString(),
+        totalBooks: 0,
+        totalCopies: 0,
+        availableCopies: 0,
+        checkedOutCopies: 0,
+        totalPatrons: 0,
+        activePatrons: 0,
+        suspendedPatrons: 0,
+        activeLoans: 0,
+        overdueLoans: 0,
+        unpaidFines: 0,
+        unpaidFineAmount: 0,
+        collectedFineAmount: 0,
+      };
+    }
     return {
       generatedAt: now.toISOString(),
-      totalBooks,
-      totalCopies,
-      availableCopies,
-      checkedOutCopies,
-      totalPatrons,
-      activePatrons,
-      suspendedPatrons,
-      activeLoans,
-      overdueLoans,
-      unpaidFines,
-      unpaidFineAmount: Number(unpaidFineAggregate._sum.amount ?? 0),
-      collectedFineAmount: Number(collectedAggregate._sum.amount ?? 0),
+      totalBooks: Number(row.totalBooks ?? 0),
+      totalCopies: Number(row.totalCopies ?? 0),
+      availableCopies: Number(row.availableCopies ?? 0),
+      checkedOutCopies: Number(row.checkedOutCopies ?? 0),
+      totalPatrons: Number(row.totalPatrons ?? 0),
+      activePatrons: Number(row.activePatrons ?? 0),
+      suspendedPatrons: Number(row.suspendedPatrons ?? 0),
+      activeLoans: Number(row.activeLoans ?? 0),
+      overdueLoans: Number(row.overdueLoans ?? 0),
+      unpaidFines: Number(row.unpaidFines ?? 0),
+      unpaidFineAmount: Number(row.unpaidFineAmount ?? 0),
+      collectedFineAmount: Number(row.collectedFineAmount ?? 0),
     };
   }
 
@@ -123,63 +143,81 @@ export class ReportsService {
     limit?: string;
     offset?: string;
   }): Promise<LoanReportRow[]> {
-    const where: Record<string, unknown> = {};
-    if (options.patronId) where.patronId = options.patronId;
+    let statusFilter: string | null = null;
     if (options.status) {
-      const status = options.status.toUpperCase();
-      if (!(LOAN_STATUSES as readonly string[]).includes(status)) {
+      statusFilter = options.status.toUpperCase();
+      if (!(LOAN_STATUSES as readonly string[]).includes(statusFilter)) {
         throw new BadRequestException('Invalid loan status filter');
       }
-      where.status = status as LoanStatus;
     }
 
-    const loans = await prisma.loan.findMany({
-      where: where as any,
-      include: {
-        patron: { select: { fullName: true, email: true } },
-        copy: {
-          include: {
-            book: { select: { title: true, author: true } },
-          },
-        },
-      },
-      orderBy: { borrowedAt: 'desc' },
-      take: this.parseBoundedInteger(options.limit, 100, 1, 1000),
-      skip: this.parseBoundedInteger(options.offset, 0, 0, 100000),
-    });
+    const patronFilter = options.patronId ?? null;
+    const take = this.parseBoundedInteger(options.limit, 100, 1, 1000);
+    const skip = this.parseBoundedInteger(options.offset, 0, 0, 100000);
+    const rows = await prisma.$queryRaw<LoanViewRow[]>`
+      SELECT
+        "loanId", "status", "patronId", "patronName", "patronEmail",
+        "copyId", "barcode", "bookTitle", "bookAuthor",
+        "borrowedAt", "dueAt", "returnedAt", "overdueDays"
+      FROM report_loans
+      WHERE (${patronFilter}::uuid IS NULL OR "patronId" = ${patronFilter}::uuid)
+        AND (${statusFilter}::text IS NULL OR "status" = ${statusFilter}::text)
+      ORDER BY "borrowedAt" DESC
+      LIMIT ${take} OFFSET ${skip}
+    `;
 
-    return loans.map((loan) => toLoanReportRow(loan as ReportLoanRecord));
+    return rows.map((row) => ({
+      loanId: row.loanId,
+      status: row.status as LoanStatus,
+      patronId: row.patronId,
+      patronName: row.patronName,
+      patronEmail: row.patronEmail,
+      copyId: row.copyId,
+      barcode: row.barcode,
+      bookTitle: row.bookTitle,
+      bookAuthor: row.bookAuthor,
+      borrowedAt: toIso(row.borrowedAt),
+      dueAt: toIso(row.dueAt),
+      returnedAt: row.returnedAt ? toIso(row.returnedAt) : null,
+      overdueDays: Number(row.overdueDays ?? 0),
+    }));
   }
 
   async getFineReport(options: {
     status?: string;
     patronId?: string;
   }): Promise<FineReportRow[]> {
-    const where: Record<string, unknown> = {};
-    if (options.patronId) where.patronId = options.patronId;
+    let statusFilter: string | null = null;
     if (options.status) {
-      const status = options.status.toUpperCase();
-      if (!(FINE_STATUSES as readonly string[]).includes(status)) {
+      statusFilter = options.status.toUpperCase();
+      if (!(FINE_STATUSES as readonly string[]).includes(statusFilter)) {
         throw new BadRequestException('Invalid fine status filter');
       }
-      where.status = status as FineStatus;
     }
+    const patronFilter = options.patronId ?? null;
+    const rows = await prisma.$queryRaw<FineViewRow[]>`
+      SELECT
+        "fineId", "status", "patronId", "patronName", "patronEmail",
+        "loanId", "amount", "reason", "assessedAt", "paidAt", "paymentReference"
+      FROM report_fines
+      WHERE (${patronFilter}::uuid IS NULL OR "patronId" = ${patronFilter}::uuid)
+        AND (${statusFilter}::text IS NULL OR "status" = ${statusFilter}::text)
+      ORDER BY "assessedAt" DESC
+    `;
 
-    const fines = await prisma.fine.findMany({
-      where: where as any,
-      include: {
-        patron: { select: { fullName: true, email: true } },
-        payments: {
-          where: { status: 'SUCCESS' },
-          orderBy: { paidAt: 'desc' },
-          take: 1,
-          select: { reference: true },
-        },
-      },
-      orderBy: { assessedAt: 'desc' },
-    });
-
-    return fines.map((fine) => toFineReportRow(fine as ReportFineRecord));
+    return rows.map((row) => ({
+      fineId: row.fineId,
+      status: row.status as FineStatus,
+      patronId: row.patronId,
+      patronName: row.patronName,
+      patronEmail: row.patronEmail,
+      loanId: row.loanId,
+      amount: Number(row.amount),
+      reason: row.reason,
+      assessedAt: toIso(row.assessedAt),
+      paidAt: row.paidAt ? toIso(row.paidAt) : null,
+      paymentReference: row.paymentReference ?? null,
+    }));
   }
 
   async exportReport(options: {

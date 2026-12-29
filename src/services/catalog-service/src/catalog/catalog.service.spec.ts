@@ -10,11 +10,13 @@ jest.mock('@libtrack/database', () => ({
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      updateMany: jest.fn(),
     },
     bookCopy: {
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      updateMany: jest.fn(),
     },
   },
 }));
@@ -25,11 +27,13 @@ const prismaMock = prisma as unknown as {
     findUnique: jest.Mock;
     create: jest.Mock;
     update: jest.Mock;
+    updateMany: jest.Mock;
   };
   bookCopy: {
     findUnique: jest.Mock;
     create: jest.Mock;
     update: jest.Mock;
+    updateMany: jest.Mock;
   };
 };
 const auditMock = { record: jest.fn() };
@@ -226,5 +230,18 @@ describe('CatalogService', () => {
         entityId: 'copy-1',
       }),
     );
+  });
+
+  it('rejects an atomic copy claim when the expected status no longer matches', async () => {
+    prismaMock.bookCopy.findUnique.mockResolvedValue(copyRow);
+    prismaMock.bookCopy.updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.updateCopy(
+        'copy-1',
+        { status: 'CHECKED_OUT', expectedStatus: 'AVAILABLE' } as any,
+        actor,
+      ),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 });

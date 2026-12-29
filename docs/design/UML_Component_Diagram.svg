@@ -6,7 +6,7 @@
 </defs>
 <rect x="0" y="0" width="2000" height="1220" rx="0" fill="#F3EFE5" stroke="none" stroke-width="0"/>
 <text x="48" y="58" font-family="Epilogue, Arial, sans-serif" font-size="30" font-weight="800" fill="#12211B" text-anchor="start">LibTrack — UML Component Diagram</text>
-<text x="48" y="86" font-family="Geist, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#53625A" text-anchor="start">«component» ball-and-socket view · 7 NestJS services + Next.js BFF + PostgreSQL + Redis Streams + Mailpit</text>
+<text x="48" y="86" font-family="Geist, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#53625A" text-anchor="start">«component» ball-and-socket view · 7 NestJS services + reusable payment-adapter package + Next.js BFF + PostgreSQL + Redis Streams + Mailpit</text>
 <text x="1952" y="62" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#B44A28" text-anchor="end" letter-spacing="1">GROUP 7 CODE WORRIORS · SCD</text>
 <circle cx="1500" cy="98" r="6" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
 <line x1="1500" y1="104" x2="1500" y2="116" stroke="#12211B" stroke-width="1.4" fill="none"/>
@@ -74,8 +74,8 @@
 <text x="330" y="388" font-family="JetBrains Mono, monospace" font-size="10" font-weight="400" fill="#53625A" text-anchor="start" letter-spacing="0.6">port 3002</text>
 <text x="330" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Membership &amp; eligibility</text>
 <text x="330" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/patrons/*</text>
-<text x="330" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Checks status, expiry, loan</text>
-<text x="330" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">limit &amp; fines; PostgreSQL</text>
+<text x="330" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Eligibility via auth + circulation</text>
+<text x="330" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">+ fine REST; DB owns patrons</text>
 <rect x="592" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
 <rect x="606" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
 <line x1="612" y1="337" x2="634" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
@@ -102,7 +102,7 @@
 <text x="1158" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Fines &amp; payment adapter</text>
 <text x="1158" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/fines/*,</text>
 <text x="1158" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">/api/payments/*; sandbox mock</text>
-<text x="1158" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL; Redis events</text>
+<text x="1158" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: DB, Redis, patron REST, adapter</text>
 <rect x="1420" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
 <rect x="1434" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
 <line x1="1440" y1="337" x2="1462" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
@@ -111,7 +111,7 @@
 <text x="1434" y="410" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Event inbox &amp; Mailpit</text>
 <text x="1434" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/notifications/*</text>
 <text x="1434" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Consumes all event templates</text>
-<text x="1434" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL, Redis, SMTP</text>
+<text x="1434" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: DB, Redis, SMTP, patron REST</text>
 <rect x="1696" y="340" width="258" height="176" rx="10" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1.2"/>
 <rect x="1710" y="333" width="34" height="14" rx="3" fill="#FFFDF8" stroke="#DED7C8" stroke-width="1"/>
 <line x1="1716" y1="337" x2="1738" y2="337" stroke="#53625A" stroke-width="2" fill="none"/>
@@ -121,7 +121,7 @@
 <text x="1710" y="426.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Provided: /api/reports/*</text>
 <text x="1710" y="443.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Overview, loans, fines</text>
 <text x="1710" y="459.5" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">CSV / PDF / XLSX exports</text>
-<text x="1710" y="476.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: PostgreSQL (read models)</text>
+<text x="1710" y="476.0" font-family="Geist, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#53625A" text-anchor="start">Requires: report-owned DB views only</text>
 <line x1="547" y1="490" x2="507" y2="490" stroke="#12211B" stroke-width="1.5" fill="none"/>
 <circle cx="547" cy="490" r="7" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
 <g transform="rotate(0 507 490)"><path d="M 507 482 A 8 8 0 0 0 507 498" fill="none" stroke="#12211B" stroke-width="1.6"/></g>
@@ -155,7 +155,7 @@
 <text x="688" y="878" font-family="Epilogue, Arial, sans-serif" font-size="16" font-weight="700" fill="#12211B" text-anchor="start">«message broker component» Redis 7 Streams</text>
 <text x="688" y="898" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Stream key: libtrack:events · AsyncAPI 2.6 contract</text>
 <text x="688" y="914" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Consumer groups: notification-service · fine-service</text>
-<text x="688" y="930" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Event envelope: { id, type, source, timestamp, data }</text>
+<text x="688" y="930" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Event envelope: { id, type, source, timestamp, data } · report_* views → report-service</text>
 <text x="688" y="946" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">ACK after handling · malformed payloads skipped</text>
 <circle cx="980.0" cy="841" r="8" fill="#FFFDF8" stroke="#12211B" stroke-width="1.4"/>
 <line x1="980.0" y1="849" x2="980.0" y2="850" stroke="#12211B" stroke-width="1.4" fill="none"/>
@@ -181,4 +181,5 @@
 <line x1="1644" y1="833" x2="1644" y2="841" stroke="#173F34" stroke-width="1.6" fill="none"/>
 <text x="48" y="1184" font-family="Geist, Arial, sans-serif" font-size="11" font-weight="400" fill="#53625A" text-anchor="start">Legend: circle = provided interface (lollipop) · semicircle = required interface (socket) · vertical drops to PostgreSQL bus = Prisma data requirement</text>
 <text x="1952" y="1184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="400" fill="#B44A28" text-anchor="end">Composition: hybrid hierarchical + event-driven · Integration: mediated + loose coupling</text>
+<text x="48" y="1206" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="400" fill="#53625A" text-anchor="start">Cross-service reads: C2 → C1 summary + C4 active-loan count + C5 pending-fine count · C4 → C2/C3 REST · C5 → C2 REST · C6 → C2 /me REST · C7 → report-owned views only</text>
 </svg>

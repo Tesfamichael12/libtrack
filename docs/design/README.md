@@ -46,7 +46,7 @@ The implemented Next.js app in `src/apps/web` mirrors these designs, with small 
 ## Deliverables in this folder
 
 - `UI_Mockups.pdf` — 17-page export: cover, design system overview, and all 15 Stitch screens.
-- `figma/` — Figma handoff pack generated in Stitch: 11 low-fidelity wireframes (`figma/wireframes/`), component-library reference sheet (`figma/component-library.png`), prototype flow map (`figma/prototype-flow-map.png`), and import/prototype instructions (`figma/README.md`).
+- `figma/` — **completed Figma design file and exported handoff evidence**: live Figma link and sharing/prototype/component-library access notes (`figma/README.md`), 11 low-fidelity wireframes (`figma/wireframes/`), component-library reference sheet (`figma/component-library.png`), and prototype flow map (`figma/prototype-flow-map.png`).
 - `UML_Component_Diagram.png` / `UML_Component_Diagram.svg` — ball-and-socket component diagram for C1–C7 + Web UI + PostgreSQL + Redis + Mailpit (C3 catalog, C4 circulation to match the report).
 - `screenshots/` — live-app Playwright screenshots captured by `tests/e2e/ui_smoke.py` (landing, admin dashboard/catalog/reports, patron dashboard/fines).
 - Figma + Stitch references and the live implementation notes are documented in `DESIGN.md` and `docs/scd/SCD_Final_Report.md`.

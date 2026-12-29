@@ -39,6 +39,15 @@ export class LoansController {
     return this.circulationService.borrow(dto, authorization, actor);
   }
 
+  @Get('patron/:patronId/active-count')
+  @Roles('LIBRARIAN', 'ADMIN')
+  async activeLoanCount(
+    @Param('patronId') patronId: string,
+  ): Promise<{ patronId: string; activeLoans: number }> {
+    const activeLoans = await this.circulationService.countActiveLoansForPatron(patronId);
+    return { patronId, activeLoans };
+  }
+
   @Get(':id')
   @Roles('LIBRARIAN', 'ADMIN')
   getLoan(@Param('id') id: string): Promise<LoanProfile> {

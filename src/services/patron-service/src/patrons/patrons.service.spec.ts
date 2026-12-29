@@ -1,37 +1,38 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { prisma } from '@libtrack/database';
 import { AuditService, EventsService } from '@libtrack/service-kit';
+import { DirectoryClient } from './clients/directory.client';
 import { PatronsService } from './patrons.service';
 
 jest.mock('@libtrack/database', () => ({
   prisma: {
-    user: { findUnique: jest.fn() },
     patron: {
       findUnique: jest.fn(),
       findMany: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
     },
-    loan: { count: jest.fn() },
-    fine: { count: jest.fn() },
   },
 }));
 
 const prismaMock = prisma as unknown as {
-  user: { findUnique: jest.Mock };
   patron: {
     findUnique: jest.Mock;
     findMany: jest.Mock;
     create: jest.Mock;
     update: jest.Mock;
   };
-  loan: { count: jest.Mock };
-  fine: { count: jest.Mock };
 };
 const eventsMock = { publish: jest.fn() };
 const auditMock = { record: jest.fn() };
 const eventsService = eventsMock as unknown as EventsService;
 const auditService = auditMock as unknown as AuditService;
+const directoryMock = {
+  getUser: jest.fn(),
+  getActiveLoanCount: jest.fn(),
+  getPendingFineCount: jest.fn(),
+};
+const directoryClient = directoryMock as unknown as DirectoryClient;
 
 const userRow = { id: 'user-1', name: 'Selam Test', email: 'selam@libtrack.test' };
 const patronRow = {
@@ -61,7 +62,7 @@ describe('PatronsService', () => {
     jest.clearAllMocks();
     eventsMock.publish.mockResolvedValue('1-0');
     auditMock.record.mockResolvedValue(undefined);
-    service = new PatronsService(eventsService, auditService);
+    service = new PatronsService(eventsService, auditService, directoryClient);
   });
 
   it('lists patrons with filters and clamped pagination', async () => {
@@ -95,13 +96,17 @@ describe('PatronsService', () => {
   });
 
   it('creates a patron linked to an auth user and publishes patron.registered', async () => {
-    prismaMock.user.findUnique.mockResolvedValue(userRow);
+    directoryMock.getUser.mockResolvedValue(userRow);
     prismaMock.patron.findUnique
       .mockResolvedValueOnce(null) // no existing userId
       .mockResolvedValueOnce(null); // membership number free
     prismaMock.patron.create.mockResolvedValue(patronRow);
 
-    const result = await service.createPatron({ userId: 'user-1', phone: '+251900000000' }, actor);
+    const result = await service.createPatron(
+      { userId: 'user-1', phone: '+251900000000' },
+      actor,
+      'Bearer staff',
+    );
 
     expect(prismaMock.patron.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -125,19 +130,19 @@ describe('PatronsService', () => {
   });
 
   it('rejects duplicate patron profile for the same user', async () => {
-    prismaMock.user.findUnique.mockResolvedValue(userRow);
+    directoryMock.getUser.mockResolvedValue(userRow);
     prismaMock.patron.findUnique.mockResolvedValueOnce(patronRow);
 
-    await expect(service.createPatron({ userId: 'user-1' }, actor)).rejects.toBeInstanceOf(
+    await expect(service.createPatron({ userId: 'user-1' }, actor, 'Bearer staff')).rejects.toBeInstanceOf(
       ConflictException,
     );
   });
 
   it('throws NotFound when linked auth user does not exist', async () => {
-    prismaMock.user.findUnique.mockResolvedValue(null);
-    await expect(service.createPatron({ userId: 'missing' })).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    directoryMock.getUser.mockRejectedValue(new NotFoundException('User not found'));
+    await expect(
+      service.createPatron({ userId: 'missing' }, actor, 'Bearer staff'),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('returns an existing patron from getOrCreateForUser', async () => {
@@ -155,10 +160,10 @@ describe('PatronsService', () => {
 
   it('reports eligible for an active, non-expired patron below limits', async () => {
     prismaMock.patron.findUnique.mockResolvedValue(patronRow);
-    prismaMock.loan.count.mockResolvedValue(1);
-    prismaMock.fine.count.mockResolvedValue(0);
+    directoryMock.getActiveLoanCount.mockResolvedValue(1);
+    directoryMock.getPendingFineCount.mockResolvedValue(0);
 
-    const result = await service.getEligibility('patron-1');
+    const result = await service.getEligibility('patron-1', 'Bearer staff');
 
     expect(result.eligible).toBe(true);
     expect(result.reasons).toEqual([]);
@@ -171,10 +176,10 @@ describe('PatronsService', () => {
       ...patronRow,
       status: 'SUSPENDED',
     });
-    prismaMock.loan.count.mockResolvedValue(3);
-    prismaMock.fine.count.mockResolvedValue(2);
+    directoryMock.getActiveLoanCount.mockResolvedValue(3);
+    directoryMock.getPendingFineCount.mockResolvedValue(2);
 
-    const result = await service.getEligibility('patron-1');
+    const result = await service.getEligibility('patron-1', 'Bearer staff');
 
     expect(result.eligible).toBe(false);
     expect(result.reasons).toEqual(
@@ -184,6 +189,20 @@ describe('PatronsService', () => {
         '2 unpaid fine(s) remain',
       ]),
     );
+  });
+
+  it('blocks expired patrons with a clear reason', async () => {
+    prismaMock.patron.findUnique.mockResolvedValue({
+      ...patronRow,
+      expiresAt: new Date('2025-01-01T00:00:00.000Z'),
+    });
+    directoryMock.getActiveLoanCount.mockResolvedValue(0);
+    directoryMock.getPendingFineCount.mockResolvedValue(0);
+
+    const result = await service.getEligibility('patron-1', 'Bearer staff');
+
+    expect(result.eligible).toBe(false);
+    expect(result.reasons).toContain('Membership has expired');
   });
 
   it('updates a patron and records an audit event', async () => {

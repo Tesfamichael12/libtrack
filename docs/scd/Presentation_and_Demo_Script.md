@@ -29,7 +29,7 @@
 | 1:30–3:30 | Yabets (catalog) | Component design + catalog/copy model | UML diagram; `openapi-catalog.yaml`; catalog service |
 | 3:30–5:30 | Seid (patron) | Membership and eligibility rules | `openapi-patron.yaml`; eligibility call (`maxActiveLoans = 3`) |
 | 5:30–7:30 | Selamawit (circulation) | Loans/holds state machine + synchronous calls + event publishing | `circulation.service.ts`; `loan.created`, `loan.returned`, `reservation.ready` |
-| 7:30–9:30 | Yonas (fine/payment) | Fine calculation + sandbox payment adapter | `MockPaymentGateway`; 10 ETB/day; `/api/fines/assess`; `/api/payments/*` |
+| 7:30–9:30 | Yonas (fine/payment) | Fine calculation + reusable sandbox payment adapter | `@libtrack/payment-adapter` (`MockPaymentGateway` default; opt-in Stripe test mode); 10 ETB/day; `/api/fines/assess`; `/api/payments/*` |
 | 9:30–11:00 | Thressa (notification) | Event-driven consumer + templates + Mailpit | `notification.templates.ts`; `notifications.event-consumer.ts`; Mailpit tab |
 | 11:00–12:00 | Wendemagegn (report/contracts) | Report management + contracts + reuse | PDF/XLSX export; `openapi-report.yaml` v1.1.0; `asyncapi-events.yaml`; contract test |
 | 12:00–15:00 | Whole team, led by Tesfamichael | Live demo + Q&A | Demo flow below |
@@ -80,11 +80,14 @@ pnpm build
 
 - **Why hybrid composition?** Synchronous UI requests need immediate responses; side effects
   (notifications, fine assessment, receipts) are decoupled via Redis events.
-- **Why a shared database?** Academic simplification with clear service-owned tables; production
-  would use per-service schemas/databases and outbox pattern.
+- **Why a shared database?** One PostgreSQL instance keeps the academic demo reproducible, but
+  each service owns its tables and never reads another service's operational tables: synchronous
+  reads use REST interfaces and reports use report-owned read-model views; production can split
+  databases without changing the OpenAPI/AsyncAPI contracts.
 - **How is reuse justified?** Better Auth, NestJS, Prisma, Redis, Mailpit, Next.js/Tailwind and
-  Docker are evaluated against Chapter 5 criteria in `Chapter5_Reuse_Evaluation.md`; custom
-  exporters were chosen after evaluating heavier libraries.
+  Docker are evaluated against the actual SCD Chapter 5 concepts (stable reusable interfaces,
+  REST web-service characteristics, microservice characteristics and trade-offs) in
+  `Chapter5_Reuse_Evaluation.md`; custom exporters were chosen after evaluating heavier libraries.
 - **What about CRs?** CR-001 (QR labels), CR-003 (scheduler/grace), and CR-002 follow-ups
   (advanced date/category report filters) are documented as future changes; PDF/XLSX export is
   already delivered for SCD's report common feature.
@@ -93,4 +96,9 @@ pnpm build
 
 - Open `docs/design/UI_Mockups.pdf` for all 15 screens, `UML_Component_Diagram.png` for the
   component design, and the test/build outputs in `docs/scd/SCD_Final_Report.md` §5.2.
+- Keep a **recorded 60–90 second backup demo video** (screen-record the same live-demo flow:
+  admin login → dashboard → catalog/patrons eligibility → circulation → fines/payment →
+  reports PDF/XLSX → Mailpit) on the presenter laptop, and a pre-recorded local copy of the
+  downloaded PDF/XLSX files. Rehearse the floor move and narration once with the timer before
+  the session, and use the recording if services or Wi-Fi fail.
 - Explain each seeded flow verbally using the demo accounts and the report's demo guide.

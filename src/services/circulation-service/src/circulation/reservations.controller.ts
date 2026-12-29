@@ -43,9 +43,10 @@ export class ReservationsController {
   @Roles('LIBRARIAN', 'ADMIN')
   markReady(
     @Param('id') id: string,
+    @Headers('authorization') authorization: string | undefined,
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<ReservationProfile> {
-    return this.circulationService.markReservationReady(id, actor);
+    return this.circulationService.markReservationReady(id, actor, authorization);
   }
 
   @Patch(':id/cancel')

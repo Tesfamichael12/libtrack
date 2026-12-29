@@ -87,6 +87,9 @@ services:
       REDIS_URL: redis://redis:6379
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: 1025
+      AUTH_SERVICE_URL: http://auth-service:3001
+      CIRCULATION_SERVICE_URL: http://circulation-service:3004
+      FINE_SERVICE_URL: http://fine-service:3005
     ports:
       - "3002:3002"
     depends_on:
@@ -155,6 +158,7 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_CURRENCY: ${STRIPE_CURRENCY:-usd}
       STRIPE_TEST_PAYMENT_METHOD: ${STRIPE_TEST_PAYMENT_METHOD:-pm_card_visa}
+      PATRON_SERVICE_URL: http://patron-service:3002
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: 1025
     ports:
@@ -178,6 +182,7 @@ services:
       REDIS_URL: redis://redis:6379
       MAILPIT_SMTP_HOST: mailpit
       MAILPIT_SMTP_PORT: 1025
+      PATRON_SERVICE_URL: http://patron-service:3002
     ports:
       - "3006:3006"
     depends_on:

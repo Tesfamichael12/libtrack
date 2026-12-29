@@ -12,6 +12,7 @@ jest.mock('@libtrack/database', () => ({
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      updateMany: jest.fn(),
       delete: jest.fn(),
     },
     reservation: {
@@ -22,7 +23,6 @@ jest.mock('@libtrack/database', () => ({
       create: jest.fn(),
       update: jest.fn(),
     },
-    patron: { findUnique: jest.fn() },
   },
 }));
 
@@ -32,6 +32,7 @@ const prismaMock = prisma as unknown as {
     findUnique: jest.Mock;
     create: jest.Mock;
     update: jest.Mock;
+    updateMany: jest.Mock;
     delete: jest.Mock;
   };
   reservation: {
@@ -42,12 +43,12 @@ const prismaMock = prisma as unknown as {
     create: jest.Mock;
     update: jest.Mock;
   };
-  patron: { findUnique: jest.Mock };
 };
 
 const patronClientMock = {
   getEligibility: jest.fn(),
   getMyPatron: jest.fn(),
+  getById: jest.fn(),
 };
 const catalogClientMock = {
   getBook: jest.fn(),
@@ -121,6 +122,13 @@ describe('CirculationService', () => {
     jest.useFakeTimers().setSystemTime(now);
     auditMock.record.mockResolvedValue(undefined);
     eventsMock.publish.mockResolvedValue('1-0');
+    prismaMock.loan.updateMany.mockResolvedValue({ count: 1 });
+    patronClientMock.getById.mockResolvedValue({
+      id: 'patron-1',
+      userId: 'user-1',
+      fullName: 'Test Patron',
+      email: 'patron@libtrack.test',
+    });
     service = new CirculationService(
       patronClientMock as unknown as PatronClient,
       catalogClientMock as unknown as CatalogClient,
@@ -157,6 +165,7 @@ describe('CirculationService', () => {
       'copy-1',
       'CHECKED_OUT',
       'Bearer staff-token',
+      'AVAILABLE',
     );
     expect(eventsMock.publish).toHaveBeenCalledWith(
       'loan.created',
@@ -201,21 +210,25 @@ describe('CirculationService', () => {
     expect(prismaMock.loan.delete).toHaveBeenCalledWith({ where: { id: 'loan-1' } });
   });
 
+  it('compensates the loan when an atomic copy claim loses a concurrent borrow race', async () => {
+    patronClientMock.getEligibility.mockResolvedValue(eligibility);
+    catalogClientMock.getCopy.mockResolvedValue(copy);
+    prismaMock.loan.create.mockResolvedValue(loanRow);
+    catalogClientMock.updateCopyStatus.mockRejectedValue(
+      new ConflictException('Book copy status changed; expected AVAILABLE'),
+    );
+
+    await expect(
+      service.borrow({ patronId: 'patron-1', copyId: 'copy-1' }, 'Bearer token', actor),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(prismaMock.loan.delete).toHaveBeenCalledWith({ where: { id: 'loan-1' } });
+    expect(eventsMock.publish).not.toHaveBeenCalled();
+  });
+
   it('returns a loan, restores copy availability, computes overdue days and publishes loan.returned', async () => {
     const returnedAt = new Date('2026-02-17T10:00:00.000Z');
     jest.setSystemTime(returnedAt);
     prismaMock.loan.findUnique.mockResolvedValue(loanRow);
-    prismaMock.loan.update.mockResolvedValue({
-      ...loanRow,
-      returnedAt,
-      status: 'RETURNED',
-    });
-    prismaMock.patron.findUnique.mockResolvedValue({
-      id: 'patron-1',
-      userId: 'user-1',
-      fullName: 'Test Patron',
-      email: 'patron@libtrack.test',
-    });
     catalogClientMock.updateCopyStatus.mockResolvedValue({ ...copy, status: 'AVAILABLE' });
 
     const result = await service.returnLoan('loan-1', 'Bearer token', actor);
@@ -238,7 +251,7 @@ describe('CirculationService', () => {
     );
   });
 
-  it('rejects returning an already returned loan', async () => {
+  it('rejects returning an already returned loan and concurrent duplicate returns', async () => {
     prismaMock.loan.findUnique.mockResolvedValue({
       ...loanRow,
       status: 'RETURNED',
@@ -248,27 +261,39 @@ describe('CirculationService', () => {
     await expect(service.returnLoan('loan-1', 'Bearer token', actor)).rejects.toBeInstanceOf(
       ConflictException,
     );
+
+    prismaMock.loan.findUnique.mockResolvedValue(loanRow);
+    prismaMock.loan.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(service.returnLoan('loan-1', 'Bearer token', actor)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
-  it('renews an active loan and increments renewalCount', async () => {
+  it('renews an active loan atomically and rejects concurrent stale renewals', async () => {
     prismaMock.loan.findUnique.mockResolvedValue(loanRow);
-    prismaMock.loan.update.mockResolvedValue({
-      ...loanRow,
-      renewalCount: 1,
-      status: 'RENEWED',
-      dueAt: new Date('2026-03-01T10:00:00.000Z'),
-    });
+    prismaMock.loan.updateMany.mockResolvedValue({ count: 1 });
 
     const result = await service.renewLoan('loan-1', actor);
 
-    expect(prismaMock.loan.update).toHaveBeenCalledWith(
+    expect(prismaMock.loan.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: 'loan-1' },
-        data: expect.objectContaining({ renewalCount: 1, status: 'RENEWED' }),
+        where: expect.objectContaining({
+          id: 'loan-1',
+          renewalCount: 0,
+          dueAt: loanRow.dueAt,
+        }),
+        data: expect.objectContaining({
+          renewalCount: { increment: 1 },
+          status: 'RENEWED',
+        }),
       }),
     );
     expect(result.status).toBe('RENEWED');
     expect(result.renewalCount).toBe(1);
+
+    prismaMock.loan.findUnique.mockResolvedValue(loanRow);
+    prismaMock.loan.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(service.renewLoan('loan-1', actor)).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('rejects renewing overdue loans and loans at max renewals', async () => {
@@ -321,14 +346,8 @@ describe('CirculationService', () => {
       status: 'READY',
       expiresAt: new Date('2026-02-04T10:00:00.000Z'),
     });
-    prismaMock.patron.findUnique.mockResolvedValue({
-      id: 'patron-1',
-      userId: 'user-1',
-      fullName: 'Test Patron',
-      email: 'patron@libtrack.test',
-    });
 
-    const result = await service.markReservationReady('res-1', actor);
+    const result = await service.markReservationReady('res-1', actor, 'Bearer staff');
 
     expect(result.status).toBe('READY');
     expect(eventsMock.publish).toHaveBeenCalledWith(

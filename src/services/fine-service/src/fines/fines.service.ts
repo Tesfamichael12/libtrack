@@ -18,10 +18,17 @@ import {
   type PaymentProfile,
 } from '@libtrack/contracts';
 import { AuditService, EventsService } from '@libtrack/service-kit';
+import { PAYMENT_GATEWAY, type PaymentGateway } from '@libtrack/payment-adapter';
+import { PatronClient } from './clients/patron.client';
 import { AssessFineDto } from './dto/assess-fine.dto';
 import { InitiatePaymentDto } from './dto/initiate-payment.dto';
 import { toFineProfile, toPaymentProfile, type FineRecord, type PaymentRecord } from './fine.mapper';
-import { PAYMENT_GATEWAY, type PaymentGateway } from './payment-gateway.interface';
+
+type AssessFineInput = AssessFineDto & {
+  patronName?: string;
+  patronEmail?: string;
+  patronUserId?: string;
+};
 
 @Injectable()
 export class FinesService {
@@ -31,6 +38,7 @@ export class FinesService {
     @Inject(PAYMENT_GATEWAY) private readonly paymentGateway: PaymentGateway,
     private readonly auditService: AuditService,
     private readonly eventsService: EventsService,
+    private readonly patronClient: PatronClient,
   ) {}
 
   async listFines(options: {
@@ -56,16 +64,32 @@ export class FinesService {
     return fines.map((fine) => toFineProfile(fine as FineRecord));
   }
 
-  async listMyFines(actor: AuthenticatedUser): Promise<FineProfile[]> {
-    const patron = await prisma.patron.findUnique({ where: { userId: actor.id } });
-    if (!patron) {
-      return [];
+  async listMyFines(
+    actor: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<FineProfile[]> {
+    if (!authorization) return [];
+    let patron;
+    try {
+      patron = await this.patronClient.getMe(authorization);
+    } catch (error) {
+      if (error instanceof NotFoundException) return [];
+      throw error;
     }
     const fines = await prisma.fine.findMany({
       where: { patronId: patron.id },
       orderBy: { assessedAt: 'desc' },
     });
     return fines.map((fine) => toFineProfile(fine as FineRecord));
+  }
+
+  async countPendingFinesForPatron(patronId: string): Promise<number> {
+    return prisma.fine.count({
+      where: {
+        patronId,
+        status: 'PENDING' as any,
+      },
+    });
   }
 
   async getFine(id: string): Promise<FineProfile> {
@@ -76,7 +100,11 @@ export class FinesService {
     return toFineProfile(fine as FineRecord);
   }
 
-  async assessFine(dto: AssessFineDto, actor?: AuthenticatedUser): Promise<FineProfile> {
+  async assessFine(
+    dto: AssessFineInput,
+    actor?: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<FineProfile> {
     if (!Number.isInteger(dto.overdueDays) || dto.overdueDays < 1 || dto.overdueDays > 365) {
       throw new BadRequestException('overdueDays must be between 1 and 365');
     }
@@ -92,15 +120,24 @@ export class FinesService {
       throw new BadRequestException('Calculated fine amount must be positive');
     }
 
-    const fine = await prisma.fine.create({
-      data: {
-        loanId: dto.loanId,
-        patronId: dto.patronId,
-        amount,
-        reason: dto.reason?.trim() || `Overdue fine (${dto.overdueDays} day(s))`,
-        status: 'PENDING',
-      },
-    });
+    let fine;
+    try {
+      fine = await prisma.fine.create({
+        data: {
+          loanId: dto.loanId,
+          patronId: dto.patronId,
+          amount,
+          reason: dto.reason?.trim() || `Overdue fine (${dto.overdueDays} day(s))`,
+          status: 'PENDING',
+        },
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code === 'P2002') {
+        const concurrent = await prisma.fine.findFirst({ where: { loanId: dto.loanId } });
+        if (concurrent) return toFineProfile(concurrent as FineRecord);
+      }
+      throw error;
+    }
 
     await this.auditService.record({
       actorId: actor?.id ?? null,
@@ -115,7 +152,17 @@ export class FinesService {
       },
     });
 
-    const contact = await this.getPatronContact(fine.patronId);
+    const eventContact =
+      !actor && !authorization
+        ? {
+            ...(dto.patronName ? { patronName: dto.patronName } : {}),
+            ...(dto.patronEmail ? { patronEmail: dto.patronEmail } : {}),
+            ...(dto.patronUserId ? { patronUserId: dto.patronUserId } : {}),
+          }
+        : {};
+    const contact = Object.keys(eventContact).length
+      ? eventContact
+      : await this.getPatronContact(fine.patronId, authorization, actor);
     await this.eventsService.publish(
       EVENT_NAMES.FINE_ASSESSED,
       {
@@ -161,6 +208,7 @@ export class FinesService {
   async initiatePayment(
     dto: InitiatePaymentDto,
     actor: AuthenticatedUser,
+    authorization?: string,
   ): Promise<PaymentProfile> {
     const fine = await prisma.fine.findUnique({ where: { id: dto.fineId } });
     if (!fine) {
@@ -173,7 +221,7 @@ export class FinesService {
       throw new BadRequestException('Waived fines cannot be paid');
     }
 
-    await this.assertPatronOwnsFine(actor, fine.patronId);
+    await this.assertPatronOwnsFine(actor, fine.patronId, authorization);
 
     const existing = await prisma.payment.findFirst({
       where: { fineId: fine.id, status: 'PENDING' as any },
@@ -190,15 +238,26 @@ export class FinesService {
       amount,
     });
 
-    const payment = await prisma.payment.create({
-      data: {
-        fineId: fine.id,
-        amount,
-        provider: this.paymentGateway.provider,
-        reference: gatewayResult.reference,
-        status: gatewayResult.status,
-      },
-    });
+    let payment;
+    try {
+      payment = await prisma.payment.create({
+        data: {
+          fineId: fine.id,
+          amount,
+          provider: this.paymentGateway.provider,
+          reference: gatewayResult.reference,
+          status: gatewayResult.status,
+        },
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code === 'P2002') {
+        const concurrent = await prisma.payment.findFirst({
+          where: { fineId: fine.id, status: 'PENDING' as any },
+        });
+        if (concurrent) return toPaymentProfile(concurrent as PaymentRecord);
+      }
+      throw error;
+    }
 
     await this.auditService.record({
       actorId: actor.id,
@@ -211,7 +270,11 @@ export class FinesService {
     return toPaymentProfile(payment as PaymentRecord);
   }
 
-  async getPayment(reference: string, actor: AuthenticatedUser): Promise<PaymentProfile> {
+  async getPayment(
+    reference: string,
+    actor: AuthenticatedUser,
+    authorization?: string,
+  ): Promise<PaymentProfile> {
     const payment = await prisma.payment.findUnique({
       where: { reference },
       include: { fine: true },
@@ -219,13 +282,14 @@ export class FinesService {
     if (!payment) {
       throw new NotFoundException('Payment not found');
     }
-    await this.assertPatronOwnsFine(actor, payment.fine.patronId);
+    await this.assertPatronOwnsFine(actor, payment.fine.patronId, authorization);
     return toPaymentProfile(payment as PaymentRecord);
   }
 
   async confirmPayment(
     reference: string,
     actor: AuthenticatedUser,
+    authorization?: string,
   ): Promise<PaymentConfirmationResult> {
     const payment = await prisma.payment.findUnique({
       where: { reference },
@@ -235,7 +299,7 @@ export class FinesService {
       throw new NotFoundException('Payment not found');
     }
 
-    await this.assertPatronOwnsFine(actor, payment.fine.patronId);
+    await this.assertPatronOwnsFine(actor, payment.fine.patronId, authorization);
 
     if (payment.status === 'SUCCESS') {
       return {
@@ -282,7 +346,7 @@ export class FinesService {
       },
     });
 
-    const contact = await this.getPatronContact(payment.fine.patronId);
+    const contact = await this.getPatronContact(payment.fine.patronId, authorization, actor);
     await this.eventsService.publish(
       EVENT_NAMES.FINE_PAID,
       {
@@ -306,21 +370,42 @@ export class FinesService {
   private async assertPatronOwnsFine(
     actor: AuthenticatedUser,
     patronId: string,
+    authorization?: string,
   ): Promise<void> {
     if (actor.role !== 'PATRON') return;
-    const patron = await prisma.patron.findUnique({ where: { userId: actor.id } });
+    let patron;
+    try {
+      patron = authorization ? await this.patronClient.getMe(authorization) : null;
+    } catch (error) {
+      if (error instanceof NotFoundException) patron = null;
+      else throw error;
+    }
     if (!patron || patron.id !== patronId) {
       throw new ForbiddenException('Patrons can only access their own fines and payments');
     }
   }
 
-  private async getPatronContact(patronId: string): Promise<Record<string, string>> {
-    const patron = await prisma.patron.findUnique({ where: { id: patronId } });
-    if (!patron) return {};
-    return {
-      patronEmail: patron.email,
-      patronName: patron.fullName,
-      patronUserId: patron.userId,
-    };
+  private async getPatronContact(
+    patronId: string,
+    authorization?: string,
+    actor?: AuthenticatedUser,
+  ): Promise<Record<string, string>> {
+    if (!authorization) return {};
+    try {
+      // Patrons may read only /api/patrons/me; staff may read /api/patrons/:id.
+      const patron =
+        actor?.role === 'PATRON'
+          ? await this.patronClient.getMe(authorization)
+          : await this.patronClient.getById(patronId, authorization);
+      if (patron.id !== patronId) return {};
+      return {
+        patronEmail: patron.email,
+        patronName: patron.fullName,
+        patronUserId: patron.userId,
+      };
+    } catch {
+      // Notification metadata is best-effort; never fail a committed payment/fine on contact lookup.
+      return {};
+    }
   }
 }

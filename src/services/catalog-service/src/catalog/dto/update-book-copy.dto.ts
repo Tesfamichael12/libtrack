@@ -15,4 +15,12 @@ export class UpdateBookCopyDto {
   @IsString()
   @MaxLength(120)
   condition?: string;
+
+  /**
+   * Optimistic-concurrency guard: when supplied, the update succeeds only if
+   * the copy still has this status (atomic compare-and-set).
+   */
+  @IsOptional()
+  @IsIn(COPY_STATUSES)
+  expectedStatus?: CopyStatus;
 }

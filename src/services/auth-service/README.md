@@ -42,6 +42,7 @@ Better Auth's native handler is mounted by `@thallesp/nestjs-better-auth` at **`
 | GET | `/api/auth/verify` | Bearer JWT | Verify token and return current user |
 | GET | `/api/auth/me` | Bearer JWT | Current profile from database |
 | GET | `/api/users` | `ADMIN` | List all users |
+| GET | `/api/users/:id/summary` | `LIBRARIAN`, `ADMIN` | Minimal user identity for service-to-service patron validation |
 | GET | `/api/users/:id` | `ADMIN` | Get one user |
 | PATCH | `/api/users/:id/role` | `ADMIN` | Update `role` and/or `isActive` |
 | * | `/api/better-auth/*` | Better Auth | Native Better Auth handler (signup/signin/session) |

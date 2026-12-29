@@ -71,6 +71,15 @@ export class CirculationService {
     return loans.map((loan) => toLoanProfile(loan as LoanRecord));
   }
 
+  async countActiveLoansForPatron(patronId: string): Promise<number> {
+    return prisma.loan.count({
+      where: {
+        patronId,
+        status: { in: ['CHECKED_OUT', 'RENEWED', 'OVERDUE'] as any },
+      },
+    });
+  }
+
   async getLoan(id: string): Promise<LoanProfile> {
     const loan = await prisma.loan.findUnique({ where: { id } });
     if (!loan) {
@@ -111,7 +120,12 @@ export class CirculationService {
     });
 
     try {
-      await this.catalogClient.updateCopyStatus(dto.copyId, 'CHECKED_OUT', authorization);
+      await this.catalogClient.updateCopyStatus(
+        dto.copyId,
+        'CHECKED_OUT',
+        authorization,
+        'AVAILABLE',
+      );
     } catch (error) {
       // Compensating action: restore the loan record if copy status update fails.
       try {
@@ -167,10 +181,14 @@ export class CirculationService {
     }
 
     const now = new Date();
-    const updated = await prisma.loan.update({
-      where: { id },
+    const changed = await prisma.loan.updateMany({
+      where: { id, status: { not: 'RETURNED' } },
       data: { returnedAt: now, status: 'RETURNED' },
     });
+    if (changed.count !== 1) {
+      throw new ConflictException('Loan has already been returned');
+    }
+    const updated = { ...loan, returnedAt: now, status: 'RETURNED' };
 
     try {
       await this.catalogClient.updateCopyStatus(loan.copyId, 'AVAILABLE', authorization);
@@ -183,7 +201,7 @@ export class CirculationService {
     }
 
     const overdueDays = computeOverdueDays(loan.dueAt, now);
-    const contact = await this.getPatronContact(loan.patronId);
+    const contact = await this.getPatronContact(loan.patronId, authorization);
 
     await this.auditService.record({
       actorId: actor?.id ?? null,
@@ -230,14 +248,28 @@ export class CirculationService {
     }
 
     const nextDueAt = new Date(loan.dueAt.getTime() + this.defaultLoanDays * DAY_MS);
-    const updated = await prisma.loan.update({
-      where: { id },
+    const changed = await prisma.loan.updateMany({
+      where: {
+        id,
+        status: { in: ['CHECKED_OUT', 'RENEWED'] as any },
+        renewalCount: loan.renewalCount,
+        dueAt: loan.dueAt,
+      },
       data: {
         dueAt: nextDueAt,
-        renewalCount: loan.renewalCount + 1,
+        renewalCount: { increment: 1 },
         status: 'RENEWED',
       },
     });
+    if (changed.count !== 1) {
+      throw new ConflictException('Loan changed concurrently; refresh and retry');
+    }
+    const updated = {
+      ...loan,
+      dueAt: nextDueAt,
+      renewalCount: loan.renewalCount + 1,
+      status: 'RENEWED',
+    };
 
     await this.auditService.record({
       actorId: actor?.id ?? null,
@@ -315,14 +347,22 @@ export class CirculationService {
     const pendingCount = await prisma.reservation.count({
       where: { bookId: book.id, status: 'PENDING' as any },
     });
-    const reservation = await prisma.reservation.create({
-      data: {
-        bookId: book.id,
-        patronId,
-        status: 'PENDING',
-        queuePosition: pendingCount + 1,
-      },
-    });
+    let reservation;
+    try {
+      reservation = await prisma.reservation.create({
+        data: {
+          bookId: book.id,
+          patronId,
+          status: 'PENDING',
+          queuePosition: pendingCount + 1,
+        },
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code === 'P2002') {
+        throw new ConflictException('Patron already has an active reservation for this book');
+      }
+      throw error;
+    }
 
     await this.auditService.record({
       actorId: actor?.id ?? null,
@@ -338,6 +378,7 @@ export class CirculationService {
   async markReservationReady(
     id: string,
     actor?: AuthenticatedUser,
+    authorization?: string,
   ): Promise<ReservationProfile> {
     const reservation = await prisma.reservation.findUnique({ where: { id } });
     if (!reservation) {
@@ -361,7 +402,7 @@ export class CirculationService {
       metadata: { expiresAt: expiresAt.toISOString() },
     });
 
-    const contact = await this.getPatronContact(reservation.patronId);
+    const contact = await this.getPatronContact(reservation.patronId, authorization);
     await this.eventsService.publish(
       EVENT_NAMES.RESERVATION_READY,
       {
@@ -409,14 +450,21 @@ export class CirculationService {
     return dueDays;
   }
 
-  private async getPatronContact(patronId: string): Promise<Record<string, string>> {
-    const patron = await prisma.patron.findUnique({ where: { id: patronId } });
-    if (!patron) return {};
-    return {
-      patronEmail: patron.email,
-      patronName: patron.fullName,
-      patronUserId: patron.userId,
-    };
+  private async getPatronContact(
+    patronId: string,
+    authorization?: string,
+  ): Promise<Record<string, string>> {
+    if (!authorization) return {};
+    try {
+      const patron = await this.patronClient.getById(patronId, authorization);
+      return {
+        patronEmail: patron.email,
+        patronName: patron.fullName,
+        patronUserId: patron.userId,
+      };
+    } catch {
+      return {};
+    }
   }
 
   private parseBoundedInteger(

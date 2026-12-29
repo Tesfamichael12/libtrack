@@ -21,6 +21,7 @@ NestJS + TypeScript + Prisma service for LibTrack overdue fines and deterministi
 | Method | Path | Access |
 |---|---|---|
 | GET | `/health` | Public |
+| GET | `/api/fines/patron/:patronId/pending-count` | LIBRARIAN, ADMIN |
 | GET | `/api/fines` | LIBRARIAN, ADMIN |
 | GET | `/api/fines/me` | PATRON, LIBRARIAN, ADMIN |
 | POST | `/api/fines/assess` | LIBRARIAN, ADMIN |
@@ -34,7 +35,8 @@ Contract: [`docs/contracts/openapi-fine.yaml`](../../../docs/contracts/openapi-f
 
 ## Payment adapter
 
-- Interface: `PaymentGateway` (`src/fines/payment-gateway.interface.ts`)
+- Reusable adapter package: `@libtrack/payment-adapter` (`src/packages/payment-adapter`)
+- Interface: `PaymentGateway` (`src/packages/payment-adapter/src/payment-gateway.interface.ts`)
 - Default provider: `MockPaymentGateway` (`provider = mock`) — deterministic, offline, no network
 - Optional provider: **`StripePaymentGateway`** (`provider = stripe`) — **Stripe test mode only**, selected with `PAYMENT_PROVIDER=stripe`
   - Requires `PAYMENT_SANDBOX=true` and a test secret key beginning `sk_test_...` in `STRIPE_SECRET_KEY`
@@ -51,7 +53,7 @@ Contract: [`docs/contracts/openapi-fine.yaml`](../../../docs/contracts/openapi-f
 
 ## Environment variables
 
-`FINE_DAILY_RATE` (default `10`), `PAYMENT_PROVIDER` (`mock` default, or `stripe`), `PAYMENT_SANDBOX` (`true`), `STRIPE_SECRET_KEY` (test key only, optional), `STRIPE_CURRENCY` (default `usd`), `STRIPE_TEST_PAYMENT_METHOD` (default `pm_card_visa`), `DATABASE_URL`, `REDIS_URL`.
+`FINE_DAILY_RATE` (default `10`), `PAYMENT_PROVIDER` (`mock` default, or `stripe`), `PAYMENT_SANDBOX` (`true`), `STRIPE_SECRET_KEY` (test key only, optional), `STRIPE_CURRENCY` (default `usd`), `STRIPE_TEST_PAYMENT_METHOD` (default `pm_card_visa`), `PATRON_SERVICE_URL` (default `http://localhost:3002`), `DATABASE_URL`, `REDIS_URL`.
 
 ## Commands
 

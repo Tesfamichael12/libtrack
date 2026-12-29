@@ -12,6 +12,8 @@ NestJS + TypeScript + Prisma service that consumes LibTrack events from Redis St
 - Persist `Notification` records for the recipient (`userId` / `patronId`)
 - Send mock email through Mailpit SMTP (no real email)
 - List authenticated user's notifications, unread count, mark as read with ownership checks
+  - Authenticated patrons resolve their own `patronId` via `patron-service` `GET /api/patrons/me` (bearer token forwarded); staff notifications are owned by `userId`
+  - Event notifications use recipient fields supplied in the event payload; notification-service never reads the `patrons` table
 - Health endpoint `/health`
 
 ## Endpoints
@@ -34,7 +36,12 @@ Contract: [`docs/contracts/openapi-notification.yaml`](../../../docs/contracts/o
 
 ## Environment variables
 
-`REDIS_URL`, `DATABASE_URL`, `MAILPIT_SMTP_HOST` (default `localhost`), `MAILPIT_SMTP_PORT` (default `1025`), `MAIL_FROM` (default `LibTrack <no-reply@libtrack.test>`).
+`REDIS_URL`, `DATABASE_URL`, `PATRON_SERVICE_URL` (default `http://localhost:3002`), `MAILPIT_SMTP_HOST` (default `localhost`), `MAILPIT_SMTP_PORT` (default `1025`), `MAIL_FROM` (default `LibTrack <no-reply@libtrack.test>`).
+
+## Data ownership
+
+- `Notification` table only (no cross-service table reads)
+- Patron identity for ownership queries comes from the `patron-service` REST interface; event recipient fields come from the event payload.
 
 ## Commands
 

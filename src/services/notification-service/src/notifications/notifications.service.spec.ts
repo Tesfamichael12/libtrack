@@ -1,5 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { prisma } from '@libtrack/database';
+import { PatronClient } from './clients/patron.client';
 import { MailService } from './mail.service';
 import { NotificationsService } from './notifications.service';
 
@@ -12,7 +13,6 @@ jest.mock('@libtrack/database', () => ({
       findUnique: jest.fn(),
       count: jest.fn(),
     },
-    patron: { findUnique: jest.fn() },
   },
 }));
 
@@ -24,10 +24,10 @@ const prismaMock = prisma as unknown as {
     findUnique: jest.Mock;
     count: jest.Mock;
   };
-  patron: { findUnique: jest.Mock };
 };
 const mailMock = { send: jest.fn() };
 const mailService = mailMock as unknown as MailService;
+const patronClientMock = { getMe: jest.fn() };
 
 const actor = {
   id: 'user-1',
@@ -55,7 +55,8 @@ describe('NotificationsService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mailMock.send.mockResolvedValue(true);
-    service = new NotificationsService(mailService);
+    patronClientMock.getMe.mockResolvedValue({ id: 'patron-1', userId: 'user-1', email: actor.email, fullName: actor.fullName });
+    service = new NotificationsService(mailService, patronClientMock as unknown as PatronClient);
   });
 
   it('creates a notification from a loan.created event and sends mock email', async () => {
@@ -104,14 +105,9 @@ describe('NotificationsService', () => {
     );
   });
 
-  it('resolves recipient from patron when event has only patronId', async () => {
-    prismaMock.patron.findUnique.mockResolvedValue({
-      id: 'patron-1',
-      userId: 'user-1',
-      email: 'patron@libtrack.test',
-    });
-    prismaMock.notification.create.mockResolvedValue(notificationRow);
-    prismaMock.notification.update.mockResolvedValue(notificationRow);
+  it('creates an in-app notification from event payload only (no patron table read)', async () => {
+    prismaMock.notification.create.mockResolvedValue({ ...notificationRow, userId: null });
+    prismaMock.notification.update.mockResolvedValue({ ...notificationRow, userId: null });
 
     await service.handleEvent({
       id: 'evt-2',
@@ -121,12 +117,12 @@ describe('NotificationsService', () => {
       data: { patronId: 'patron-1', amount: 30, reason: 'Overdue' },
     });
 
-    expect(prismaMock.patron.findUnique).toHaveBeenCalledWith({ where: { id: 'patron-1' } });
-    expect(mailMock.send).toHaveBeenCalledWith(
-      'patron@libtrack.test',
-      'Fine assessed',
-      expect.stringContaining('30.00'),
+    expect(prismaMock.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ patronId: 'patron-1', userId: null, status: 'PENDING' }),
+      }),
     );
+    expect(mailMock.send).not.toHaveBeenCalled();
   });
 
   it('marks FAILED when mock email delivery fails, but still creates in-app notification', async () => {
@@ -171,10 +167,9 @@ describe('NotificationsService', () => {
   });
 
   it('lists notifications owned by user or linked patron', async () => {
-    prismaMock.patron.findUnique.mockResolvedValue({ id: 'patron-1' });
     prismaMock.notification.findMany.mockResolvedValue([notificationRow]);
 
-    const result = await service.listForUser(actor);
+    const result = await service.listForUser(actor, 'Bearer patron');
 
     expect(prismaMock.notification.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -187,10 +182,9 @@ describe('NotificationsService', () => {
   });
 
   it('returns unread count using the same ownership filter', async () => {
-    prismaMock.patron.findUnique.mockResolvedValue({ id: 'patron-1' });
     prismaMock.notification.count.mockResolvedValue(2);
 
-    const result = await service.unreadCount(actor);
+    const result = await service.unreadCount(actor, 'Bearer patron');
 
     expect(result).toEqual({ unread: 2 });
     expect(prismaMock.notification.count).toHaveBeenCalledWith(
@@ -205,14 +199,13 @@ describe('NotificationsService', () => {
 
   it('marks own notification read and rejects others', async () => {
     prismaMock.notification.findUnique.mockResolvedValue(notificationRow);
-    prismaMock.patron.findUnique.mockResolvedValue({ id: 'patron-1' });
     prismaMock.notification.update.mockResolvedValue({
       ...notificationRow,
       status: 'READ',
       readAt: new Date('2026-02-02T00:00:00.000Z'),
     });
 
-    const result = await service.markRead('notif-1', actor);
+    const result = await service.markRead('notif-1', actor, 'Bearer patron');
     expect(result.status).toBe('READ');
 
     prismaMock.notification.findUnique.mockResolvedValue({
@@ -220,9 +213,9 @@ describe('NotificationsService', () => {
       userId: 'other-user',
       patronId: 'other-patron',
     });
-    await expect(service.markRead('notif-1', actor)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.markRead('notif-1', actor, 'Bearer patron')).rejects.toBeInstanceOf(ForbiddenException);
 
     prismaMock.notification.findUnique.mockResolvedValue(null);
-    await expect(service.markRead('missing', actor)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.markRead('missing', actor, 'Bearer patron')).rejects.toBeInstanceOf(NotFoundException);
   });
 });

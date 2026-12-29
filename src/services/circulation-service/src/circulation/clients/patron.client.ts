@@ -15,6 +15,13 @@ export class PatronClient {
     );
   }
 
+  getById(patronId: string, authorization?: string): Promise<PatronProfile> {
+    return serviceRequest<PatronProfile>(
+      `${this.baseUrl}/api/patrons/${encodeURIComponent(patronId)}`,
+      { authorization },
+    );
+  }
+
   getMyPatron(authorization?: string): Promise<PatronProfile> {
     return serviceRequest<PatronProfile>(`${this.baseUrl}/api/patrons/me`, {
       authorization,

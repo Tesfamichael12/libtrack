@@ -71,13 +71,13 @@ This document is the architecture baseline for both courses. It follows the SCD 
 
 | Component | Provided interface (lollipop) | Required interface (socket) |
 |---|---|---|
-| **C1 auth-service** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/verify`, `GET /api/auth/me`, `GET /api/users`, `GET /api/users/:id`, `PATCH /api/users/:id/role` + Better Auth handler at `/api/better-auth/*` | PostgreSQL (`users`, `accounts`, `sessions`, `verifications`, `audit_logs`) |
-| **C2 patron-service** | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/me`, `GET /api/patrons/:id/eligibility` | C1 auth/JWT verification, PostgreSQL (`patrons`), read aggregates from owned loans/fines tables for eligibility |
+| **C1 auth-service** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/verify`, `GET /api/auth/me`, `GET /api/users`, `GET /api/users/:id`, `GET /api/users/:id/summary`, `PATCH /api/users/:id/role` + Better Auth handler at `/api/better-auth/*` | PostgreSQL (`users`, `accounts`, `sessions`, `verifications`, `audit_logs`) |
+| **C2 patron-service** | `GET/POST /api/patrons`, `GET/PATCH /api/patrons/:id`, `GET /api/patrons/me`, `GET /api/patrons/:id/eligibility`; internal count endpoints owned by C4/C5 | C1 auth/JWT verification and auth user-summary REST, C4 circulation active-loan count REST, C5 fine pending-count REST, PostgreSQL (`patrons` only) |
 | **C3 catalog-service** | `GET/POST /api/books`, `GET/PATCH /api/books/:id`, `GET/POST /api/book-copies`, `GET /api/book-copies/:id`, `PATCH /api/book-copies/:id`, `GET /api/catalog/search` (copy labels are CR-001) | C1 auth/RBAC, PostgreSQL (`books`, `book_copies`) |
-| **C4 circulation-service** | `GET/POST /api/loans`, `GET /api/loans/:id`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, `GET/POST /api/reservations`, `PATCH /api/reservations/:id/ready`, `PATCH /api/reservations/:id/cancel` | C1 auth, C2 patron eligibility (REST), C3 copy availability/status (REST), PostgreSQL (`loans`, `reservations`), Redis event publisher |
-| **C5 fine-service** | `GET /api/fines`, `GET /api/fines/me`, `POST /api/fines/assess`, `POST /api/fines/:id/waive`, `POST /api/payments/initiate`, `GET /api/payments/:reference`, `POST /api/payments/:reference/confirm` | C1 auth, loan events via Redis (`loan.returned`, `loan.overdue`), PostgreSQL (`fines`, `payments`), sandbox/mock payment provider, Redis event publisher |
-| **C6 notification-service** | Redis Streams consumer group (`notification-service`) + `GET /api/notifications`, `GET /api/notifications/unread-count`, `PATCH /api/notifications/:id/read` | Redis Streams, PostgreSQL (`notifications`), Mailpit SMTP (mock email) |
-| **C7 report-service** | `GET /api/reports/overview`, `GET /api/reports/loans`, `GET /api/reports/fines`, `GET /api/reports/export` (CSV/PDF/XLSX) | C1 JWT/RBAC, PostgreSQL read access via Prisma (read-only reports) |
+| **C4 circulation-service** | `GET/POST /api/loans`, `GET /api/loans/:id`, `POST /api/loans/:id/return`, `POST /api/loans/:id/renew`, internal `GET /api/loans/patron/:patronId/active-count`, `GET/POST /api/reservations`, `PATCH /api/reservations/:id/ready`, `PATCH /api/reservations/:id/cancel` | C1 auth, C2 patron eligibility/contact REST, C3 copy availability/status REST (atomic expectedStatus claim), PostgreSQL (`loans`, `reservations`), Redis event publisher |
+| **C5 fine-service** | `GET /api/fines`, `GET /api/fines/me`, `POST /api/fines/assess`, `POST /api/fines/:id/waive`, `POST /api/payments/initiate`, `GET /api/payments/:reference`, `POST /api/payments/:reference/confirm`, internal `GET /api/fines/patron/:patronId/pending-count` | C1 auth, C2 patron REST (contact/ownership), loan events via Redis (`loan.returned`, `loan.overdue`), PostgreSQL (`fines`, `payments`), reusable `@libtrack/payment-adapter` (mock default / opt-in Stripe test mode), Redis event publisher |
+| **C6 notification-service** | Redis Streams consumer group (`notification-service`) + `GET /api/notifications`, `GET /api/notifications/unread-count`, `PATCH /api/notifications/:id/read` | Redis Streams, C2 patron REST (`/api/patrons/me` for authenticated ownership), PostgreSQL (`notifications` only), Mailpit SMTP (mock email) |
+| **C7 report-service** | `GET /api/reports/overview`, `GET /api/reports/loans`, `GET /api/reports/fines`, `GET /api/reports/export` (CSV/PDF/XLSX) | C1 JWT/RBAC, PostgreSQL report-owned read-model views only (`report_overview`, `report_loans`, `report_fines`) |
 
 > The Next.js web app acts as the composition UI and BFF/API gateway using `next.config.mjs` rewrites. An infrastructure API gateway (e.g. Nginx) may be added later without changing the 7 business components.
 
@@ -144,7 +144,7 @@ Event contract: [`docs/contracts/asyncapi-events.yaml`](contracts/asyncapi-event
 | `fine.paid` | fine-service | notification-service | Payment receipt notification |
 | `reservation.ready` | circulation-service | notification-service | Hold pickup notice |
 
-Consumer groups: `notification-service` (all templates) and `fine-service` (`loan.returned`, `loan.overdue`). Handlers are idempotent/retry-safe; malformed payloads are skipped and messages are ACKed after processing. `report-service` reads operational data directly from PostgreSQL read queries rather than consuming the event stream, keeping reports strongly consistent with the current state.
+Consumer groups: `notification-service` (all templates) and `fine-service` (`loan.returned`, `loan.overdue`). Handlers are idempotent/retry-safe; malformed payloads are skipped and messages are ACKed after processing. Event recipient fields (`patronId`, `patronUserId`, `patronEmail`, `patronName`) are carried in payloads; notification-service never reads the patron table. `report-service` reads only report-owned PostgreSQL read-model views (`report_overview`, `report_loans`, `report_fines`) created in migration `20261228000000_report_read_models`; it never queries another service's operational tables directly.
 
 ---
 
@@ -152,34 +152,35 @@ Consumer groups: `notification-service` (all templates) and `fine-service` (`loa
 
 - **Composition style:** **Hybrid — hierarchical for synchronous user requests + event-driven for side effects.**
   - The Next.js UI composes the business components hierarchically through the BFF/API gateway for queries and commands that need an immediate response.
+  - Service-to-service reads also use published REST interfaces (patron eligibility calls auth/circulation/fine endpoints; circulation calls patron/catalog; fine calls patron), never another service's tables.
   - State changes in circulation and fines publish events; notification and fine assessment react asynchronously.
 - **Integration pattern:** **Mediated and loose coupling.**
   - REST calls are mediated through the Next.js BFF/API gateway and governed by OpenAPI contracts.
   - Asynchronous events flow through Redis Streams with AsyncAPI contract and consumer groups; `circulation-service` and `fine-service` do not compile-time depend on `notification-service`.
 - **Why not a monolith?** The SCD Chapter 5 notes that microservices fit multi-owner systems with independent deployment; LibTrack has 7 owners, independent Docker images, and clear bounded contexts. The trade-off is operational complexity, mitigated by Docker Compose, OpenAPI/AsyncAPI contracts, health endpoints, and CI.
-- **Why not naive microservices?** The plan avoids chatty synchronous chains by using events for notifications, reminders, fine assessment, and reporting; reports read PostgreSQL directly for consistent snapshots.
+- **Why not naive microservices?** The plan avoids chatty synchronous chains by using events for notifications, reminders, fine assessment, and reporting; reports read report-owned PostgreSQL read-model views for consistent snapshots.
 
 ---
 
 ## 7. Reuse evaluation (SCD Chapter 5 / selection criteria)
 
-LibTrack reuses existing components, libraries, and services instead of rebuilding them. Evaluation uses the selection criteria from the course materials: functionality, compatibility, reliability, performance, scalability, ease of integration, maintainability, community support, security, and license/cost.
+LibTrack reuses existing components, libraries, and services instead of rebuilding them. Evaluation is tied to the actual SCD Chapter 5 concepts: reusable components with stable interfaces; web-service characteristics (platform independence, interoperability, loose coupling, self-describing OpenAPI contracts); microservice characteristics (single responsibility, independent deployability, decentralized data ownership, lightweight REST/event communication, failure isolation); and the Chapter 5 trade-offs/challenges (complexity, data consistency, latency, security, deployment overhead, debugging).
 
 | Reused item | Type | Purpose in LibTrack | Selection rationale |
 |---|---|---|---|
-| NestJS | Framework/library | Service structure, DI, validation, testing | Mature Node framework; TypeScript-native; modular architecture; Jest support; permissive MIT license |
+| NestJS | Framework/library | Service structure, DI, validation, testing | Reusable modules/controllers/providers with stable interfaces; single-responsibility components; independently deployable Docker services; OpenAPI self-describing contracts; permissive MIT license |
 | Next.js + React | Framework/library | Web UI, App Router, SSR/CSR, rewrites | Strong TypeScript support, component model, routing, Docker deployability, large community |
 | Prisma | ORM | PostgreSQL schema, migrations, typed client, synthetic seed | Type-safe data access, migration workflow, good NestJS integration |
 | PostgreSQL 16 | Database service | Persistent data | Reliable relational DB; transactions; constraints; assignment-suggested |
-| Redis 7 Streams | Message service | Async event transport | Lightweight, Docker-friendly, consumer groups for event-driven notifications/reports |
+| Redis 7 Streams | Message service | Async event transport | Lightweight sync/async communication choice from Chapter 5; consumer groups and AsyncAPI contract loosen coupling between producers and consumers (notifications, fine assessment); Docker-friendly |
 | Mailpit | Reused service | Mock email inbox for sandbox demo | Zero real email risk; SMTP listener + UI; ideal for testing/demo |
 | `qrcode` (npm) | Library | Book copy QR/barcode labels (planned CR-001) | Simple tested QR generation; small dependency |
 | Internal `pdf.util.ts` + `xlsx.util.ts` | Local modules | PDF and XLSX report export in `report-service` | Implemented without extra runtime dependencies: deterministic PDF 1.4 layout and OOXML SpreadsheetML zip generation; validated with `pdftoppm`, `file`, and LibreOffice; avoids heavy native/server dependencies |
 | Better Auth + `@thallesp/nestjs-better-auth` | Auth library + NestJS integration | Credential storage, email/password sign-up/sign-in, sessions, account management | Framework-agnostic TypeScript auth library with Prisma adapter, maintained session/account model, active plugin ecosystem, and NestJS module; reduces custom credential-security code |
 | `@nestjs/jwt` | Library | Signed stateless bearer tokens for service-to-service RBAC | First-party NestJS JWT module; integrates with guards and `JWT_SECRET` configuration |
 | Docker / Docker Compose | Tooling | Independent packaging and orchestration | Meets SCD independent deployment requirement and supports reproducible demo |
-| Figma + Google Stitch | Design tools | Front-end design source/prototype (Figma link) and AI-assisted 15-screen design system generation (Stitch) | Figma is a Section 3 listed tool; Stitch provides the complete screen set and design tokens. Logo and shelf direction are implemented as code-only shared components `BrandLogo.tsx` and `BookshelfArt.tsx` across landing/login/register. |
-| Stripe test mode (implemented opt-in payment provider) | External payment adapter provider | `StripePaymentGateway` implements `PaymentGateway` behind `/api/payments/*` when `PAYMENT_PROVIDER=stripe` | Enforces `PAYMENT_SANDBOX=true` and `sk_test_...` keys (live keys refused); uses Stripe test PaymentIntents/test payment method; `MockPaymentGateway` remains default (no real charges). |
+| Figma + Google Stitch | Design tools | Completed public Figma design/prototype (wireframes, hi-fi screens, component library, prototype flow) and AI-assisted Stitch screen set/design tokens | Figma is a Section 3 listed tool and the authoritative design/prototype source; exported evidence is in `docs/design/figma/`. Logo and shelf direction are implemented as code-only shared components `BrandLogo.tsx` and `BookshelfArt.tsx` across landing/login/register. |
+| `@libtrack/payment-adapter` package (mock + opt-in Stripe test mode) | Reusable workspace adapter package | Provider-neutral `PaymentGateway` interface, `MockPaymentGateway` default and `StripePaymentGateway` used by `/api/payments/*` when `PAYMENT_PROVIDER=stripe` | Separates provider concerns from fine business logic; `StripePaymentGateway` enforces `PAYMENT_SANDBOX=true` and `sk_test_...` keys (live keys refused), uses Stripe test PaymentIntents/test payment method; mock remains default (no real charges). |
 
 Detailed Chapter 5 reuse narrative, alternatives considered, trade-offs, and implementation evidence are maintained in [`docs/scd/Chapter5_Reuse_Evaluation.md`](scd/Chapter5_Reuse_Evaluation.md).
 
@@ -199,7 +200,7 @@ Detailed Chapter 5 reuse narrative, alternatives considered, trade-offs, and imp
 | CI/CD | GitHub Actions |
 | Packaging | Dockerfile per service + root `docker-compose.yml` |
 | Mock email | Mailpit |
-| Mock payment | Deterministic sandbox provider inside `fine-service` behind a provider interface |
+| Payment adapter | Reusable `@libtrack/payment-adapter` workspace package (mock default + opt-in Stripe test mode) consumed by `fine-service` |
 
 ### HTTP ports
 
@@ -211,20 +212,23 @@ Detailed Chapter 5 reuse narrative, alternatives considered, trade-offs, and imp
 
 All services share one PostgreSQL database in this academic deployment, but each service has clear table ownership and repository boundaries:
 
-- `auth-service`: `User`, `AuditLog`
-- `patron-service`: `Patron` (eligibility also reads loan/fine aggregate tables — documented shared-DB read shortcut)
+- `auth-service`: `User`, `Account`, `Session`, `Verification`, `AuditLog`
+- `patron-service`: `Patron` only; eligibility calls auth/circulation/fine REST interfaces
 - `catalog-service`: `Book`, `BookCopy`
-- `circulation-service`: `Loan`, `Reservation`
-- `fine-service`: `Fine`, `Payment`
-- `notification-service`: `Notification`
-- `report-service`: read-only report queries across owned tables
+- `circulation-service`: `Loan`, `Reservation` only; calls patron/catalog REST interfaces
+- `fine-service`: `Fine`, `Payment` only; calls patron REST interface and the payment-adapter package
+- `notification-service`: `Notification` only; patron ownership calls C2 REST and event recipients come from event payloads
+- `report-service`: report read-model views `report_overview`, `report_loans`, `report_fines` (no operational table queries)
 
-> **Boundary note:** `patron-service` eligibility and `report-service` reports read other
-> services' tables directly in the shared academic DB to keep the demo lightweight. Writes and
-> business commands remain mediated through REST/events; a production deployment would replace
-> these direct reads with service APIs or materialized read models. The payment provider is an
-> injected `PaymentGateway` adapter inside the `fine-service` **Fine & Payment Adapter**
-> component; `StripePaymentGateway` (test mode only, opt-in) and `MockPaymentGateway` (default) implement that interface without changing the public API. `StripePaymentGateway` refuses live keys and non-sandbox mode.
+> **Boundary note:** there are no cross-service operational table reads. Every service owns its
+> tables; synchronous reads use published REST interfaces (for example `patron-service` →
+> auth/circulation/fine, `circulation-service` → patron/catalog, `fine-service` → patron), and
+> `report-service` reads only report-owned read-model views. The reusable
+> `@libtrack/payment-adapter` package owns the provider-neutral `PaymentGateway` interface,
+> `MockPaymentGateway` (default) and opt-in `StripePaymentGateway` (test mode only, live keys
+> refused); `fine-service` injects it without changing the public API. PostgreSQL remains one
+> physical database in this academic deployment for reproducible packaging; a production split
+> can move each schema/table set to its own database without changing the REST/event contracts.
 
 Synthetic seed data covers users of all roles, patrons, books/copies, active/overdue loans, fines/payments, and notifications.
 

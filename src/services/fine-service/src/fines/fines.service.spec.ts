@@ -1,8 +1,9 @@
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { prisma } from '@libtrack/database';
 import { AuditService, EventsService } from '@libtrack/service-kit';
+import { PatronClient } from './clients/patron.client';
 import { FinesService } from './fines.service';
-import type { PaymentGateway } from './payment-gateway.interface';
+import type { PaymentGateway } from '@libtrack/payment-adapter';
 
 jest.mock('@libtrack/database', () => ({
   prisma: {
@@ -19,7 +20,6 @@ jest.mock('@libtrack/database', () => ({
       create: jest.fn(),
       update: jest.fn(),
     },
-    patron: { findUnique: jest.fn() },
   },
 }));
 
@@ -37,7 +37,6 @@ const prismaMock = prisma as unknown as {
     create: jest.Mock;
     update: jest.Mock;
   };
-  patron: { findUnique: jest.Mock };
 };
 
 const gatewayMock: jest.Mocked<PaymentGateway> = {
@@ -47,6 +46,7 @@ const gatewayMock: jest.Mocked<PaymentGateway> = {
 };
 const auditMock = { record: jest.fn() };
 const eventsMock = { publish: jest.fn() };
+const patronClientMock = { getMe: jest.fn(), getById: jest.fn() };
 
 const actor = {
   id: 'staff-1',
@@ -92,26 +92,27 @@ describe('FinesService', () => {
     eventsMock.publish.mockResolvedValue('1-0');
     gatewayMock.initiate.mockResolvedValue({ reference: 'PAY-TEST123', status: 'PENDING' });
     gatewayMock.confirm.mockResolvedValue({ reference: 'PAY-TEST123', status: 'SUCCESS' });
+    patronClientMock.getById.mockResolvedValue({
+      id: 'patron-1',
+      userId: 'user-1',
+      fullName: 'Test Patron',
+      email: 'patron@libtrack.test',
+    });
     service = new FinesService(
       gatewayMock,
       auditMock as unknown as AuditService,
       eventsMock as unknown as EventsService,
+      patronClientMock as unknown as PatronClient,
     );
   });
 
   it('assesses an overdue fine and publishes fine.assessed', async () => {
     prismaMock.fine.findFirst.mockResolvedValue(null);
     prismaMock.fine.create.mockResolvedValue(fineRow);
-    prismaMock.patron.findUnique.mockResolvedValue({
-      id: 'patron-1',
-      userId: 'user-1',
-      fullName: 'Test Patron',
-      email: 'patron@libtrack.test',
-    });
-
     const result = await service.assessFine(
       { loanId: 'loan-1', patronId: 'patron-1', overdueDays: 3 },
       actor,
+      'Bearer staff',
     );
 
     expect(prismaMock.fine.create).toHaveBeenCalledWith(
@@ -216,14 +217,7 @@ describe('FinesService', () => {
       status: 'PAID',
       paidAt: new Date('2026-02-10T01:00:00.000Z'),
     });
-    prismaMock.patron.findUnique.mockResolvedValue({
-      id: 'patron-1',
-      userId: 'user-1',
-      fullName: 'Test Patron',
-      email: 'patron@libtrack.test',
-    });
-
-    const result = await service.confirmPayment('PAY-TEST123', actor);
+    const result = await service.confirmPayment('PAY-TEST123', actor, 'Bearer staff');
 
     expect(result.payment.status).toBe('SUCCESS');
     expect(result.fine.status).toBe('PAID');
@@ -236,10 +230,10 @@ describe('FinesService', () => {
 
   it('forbids a patron from paying another patron fine', async () => {
     prismaMock.fine.findUnique.mockResolvedValue(fineRow);
-    prismaMock.patron.findUnique.mockResolvedValue({ id: 'other-patron', userId: 'user-1' });
+    patronClientMock.getMe.mockResolvedValue({ id: 'other-patron', userId: 'user-1' });
 
     await expect(
-      service.initiatePayment({ fineId: 'fine-1' }, patronActor),
+      service.initiatePayment({ fineId: 'fine-1' }, patronActor, 'Bearer patron'),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
